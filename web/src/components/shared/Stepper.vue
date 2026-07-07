@@ -11,11 +11,11 @@
         <div class="stepper-footer">
             <button v-if="currentStep > 0" class="back-button" @click="prevStep">
                 <Icon name="ArrowLeft" size="16" />
-                Back
+                上一步
             </button>
             <span class="footer-spacer"></span>
             <button class="next-button" @click="nextStep">
-                {{ isLastStep ? (props.finishButtonText || "Finish") : "Next" }}
+                {{ isLastStep ? (props.finishButtonText || "完成") : "下一步" }}
                 <Icon :name="isLastStep ? (finishButtonIcon ?? 'ArrowRight') : 'ArrowRight'" size="16" />
             </button>
         </div>

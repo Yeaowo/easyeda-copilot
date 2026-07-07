@@ -22,11 +22,11 @@
             </div>
         </div>
         <div v-else class="content edit-mode" :class="props.message.role">
-            <AdjTextarea v-model="editedContent" placeholder="Edit your message..." style="width: 100%;"
+            <AdjTextarea v-model="editedContent" placeholder="编辑你的消息..." style="width: 100%;"
                 :max-height="360" @enter="saveEdit" />
             <div class="edit-controls">
-                <IconButton icon="Square" @click="cancelEdit" title="Stop edit message" />
-                <IconButton icon="SendHorizonal" @click="saveEdit" title="Send message" />
+                <IconButton icon="Square" @click="cancelEdit" title="取消编辑" />
+                <IconButton icon="SendHorizonal" @click="saveEdit" title="发送消息" />
             </div>
         </div>
         <div v-if="message.options && Object.keys(message.options).length > 0" class="message-options">
@@ -127,13 +127,13 @@ async function onContentClick(event: MouseEvent) {
         const primitiveIds = results?.map(item => item.primitiveId).filter(Boolean) ?? [];
 
         if (!primitiveIds.length) {
-            showToastMessage(`Component ${designator} not found in schematic`, 'info');
+            showToastMessage(`原理图中未找到器件 ${designator}`, 'info');
             return;
         }
 
         await eda.sch_SelectControl.doSelectPrimitives(primitiveIds);
     } catch (error) {
-        showToastMessage(`Failed to select ${designator}: ${(error as Error).message}`, 'error');
+        showToastMessage(`选择 ${designator} 失败：${(error as Error).message}`, 'error');
     }
 }
 

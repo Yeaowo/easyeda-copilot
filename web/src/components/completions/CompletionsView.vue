@@ -1,15 +1,15 @@
 <template>
     <div class="completions-view">
-        <label style="text-align: center; font-size: 14px;">Completions is deprecated; I recommend using Chat.</label>
+        <label style="text-align: center; font-size: 14px;">补全功能已弃用，建议使用“对话”。</label>
 
         <!-- Header section -->
         <div class="completions-header">
             <div class="header-content">
-                <h2>Circuit Completions</h2>
-                <p class="header-description">Generate and apply suggestions to complete your circuit</p>
+                <h2>电路补全</h2>
+                <p class="header-description">生成并应用建议，补全你的电路</p>
             </div>
             <IconButton class="refresh-button" @click="generateCompletions" :disabled="isLoading" variant="ghost"
-                :title="isLoading ? 'Generating completions...' : 'Generate new completions'" :size="18"
+                :title="isLoading ? '正在生成补全...' : '生成新的补全建议'" :size="18"
                 icon="RotateCw" />
         </div>
 
@@ -21,10 +21,10 @@
         <div v-if="isLoading" class="loading-container">
             <div style="display: flex; flex-direction: column; gap: 0.25rem;">
                 <div class="loading-spinner">
-                    <TypingDots :status="progressStatus || 'Generating suggestions...'" />
+                    <TypingDots :status="progressStatus || '正在生成建议...'" />
                 </div>
 
-                <IconButton icon="Square" variant="cancel" @click="cancelRequest">Cancel</IconButton>
+                <IconButton icon="Square" variant="cancel" @click="cancelRequest">取消</IconButton>
 
                 <Timer />
             </div>
@@ -34,11 +34,11 @@
         <div v-else class="completions-content">
             <!-- Suggestions list -->
             <div class="suggestions-section">
-                <h3>Suggestions</h3>
+                <h3>建议</h3>
                 <div v-if="suggestions.length === 0" class="empty-state">
                     <Icon name="Lightbulb" size="32" />
-                    <p>No suggestions available</p>
-                    <p class="hint">Click the refresh button above to generate suggestions</p>
+                    <p>暂无建议</p>
+                    <p class="hint">点击上方刷新按钮生成建议</p>
                 </div>
 
                 <div v-else class="suggestions-list">
@@ -55,16 +55,16 @@
 
             <!-- Custom action section -->
             <div class="action-section">
-                <h3>Custom Action</h3>
+                <h3>自定义操作</h3>
                 <div class="input-group">
                     <!-- <textarea v-model="customAction" class="action-input"
                         placeholder="Enter a custom action or modification for your circuit..."
                         :disabled="isLoading"></textarea> -->
                     <AdjTextarea style="width: 100%;" v-model="customAction" :disabled="isLoading"
-                        placeholder="Enter a custom action or modification for your circuit..." />
+                        placeholder="输入要对电路执行的自定义操作或修改..." />
 
                     <div class=" input-info">
-                        <span class="char-count">{{ customAction.length }} characters</span>
+                        <span class="char-count">{{ customAction.length }} 个字符</span>
                     </div>
                 </div>
             </div>
@@ -73,7 +73,7 @@
             <div class="action-buttons">
                 <IconButton :size="16" icon="Play" variant="primary" class="apply-button"
                     :disabled="!canApply || isLoading" @click="applyAction">
-                    Apply
+                    应用
                 </IconButton>
             </div>
         </div>

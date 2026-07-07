@@ -41,7 +41,7 @@ export async function fetchEda(
 
     const method = (init?.method || 'GET').toUpperCase() as "GET" | "POST" | "HEAD" | "PUT" | "DELETE" | "PATCH";
     if (!['GET', 'POST', 'HEAD', 'PUT', 'DELETE', 'PATCH'].includes(method)) {
-        throw new TypeError(`Unsupported method: ${method}`);
+        throw new TypeError(`不支持的请求方法：${method}`);
     }
 
     let data;
@@ -67,7 +67,7 @@ export async function fetchWithTask({
     timeoutMs = Infinity,
     onProgress = undefined,
 }: FetchWithTaskInput) {
-    onProgress?.('Connecting...');
+    onProgress?.('正在连接...');
 
     const startRes = await fetchEda(apiUrl + url + '/start', {
         ...fetchOptions,
@@ -85,17 +85,17 @@ export async function fetchWithTask({
 
     if (!startRes.ok) {
         const text = await startRes.text();
-        throw new Error(`Failed to start operation: ${startRes.status} ${text}`);
+        throw new Error(`启动操作失败：${startRes.status} ${text}`);
     }
 
     const { operationId } = await startRes.json();
-    if (!operationId) throw new Error('Missing operationId');
+    if (!operationId) throw new Error('缺少 operationId');
 
     const statusUrl = `${apiUrl}${url}/status/${encodeURIComponent(operationId)}`;
     const cancelUrl = `${apiUrl}${url}/cancel/${encodeURIComponent(operationId)}`;
     const startTime = Date.now();
     let lastStatusUpdateTime = startTime;
-    let lastProgressMessage = 'Processing...';
+    let lastProgressMessage = '正在处理...';
     const noUpdateTimeoutMs = 5000; // Если нет обновлений 5 сек, принудительно обновляем UI
 
     // support cancellation via AbortSignal passed in fetchOptions.signal
@@ -108,12 +108,12 @@ export async function fetchWithTask({
             try {
                 await fetchEda(cancelUrl, { headers: { 'Authorization': authorization } });
             } catch (err) {
-                console.error('Failed to cancel operation:', err);
+                console.error('取消操作失败：', err);
             }
         };
         if (signal.aborted) {
             await abortHandler();
-            throw new Error('Operation aborted');
+            throw new Error('操作已取消');
         }
         signal.addEventListener('abort', abortHandler, { once: true });
     }
@@ -121,11 +121,11 @@ export async function fetchWithTask({
     try {
         while (true) {
             if (signal?.aborted) {
-                throw new Error('Operation aborted');
+                throw new Error('操作已取消');
             }
 
             if (Date.now() - startTime > timeoutMs) {
-                throw new Error(`Operation timed out after ${timeoutMs} ms`);
+                throw new Error(`操作超时：${timeoutMs} ms`);
             }
 
             const statusRes = await fetchEda(statusUrl, { ...fetchOptions, headers: { 'Authorization': authorization, ...fetchOptions.headers } });
@@ -137,14 +137,14 @@ export async function fetchWithTask({
                         if (signal) {
                             signal.addEventListener('abort', () => {
                                 clearTimeout(t);
-                                rej(new Error('Operation aborted'));
+                                rej(new Error('操作已取消'));
                             }, { once: true });
                         }
                     });
                     continue;
                 }
                 const text = await statusRes.text();
-                throw new Error(`Status check failed: ${statusRes.status} ${text}`);
+                throw new Error(`状态检查失败：${statusRes.status} ${text}`);
             }
 
             const op: { status: string, result: any, error: string, intermediateResult: { action: string } } = await statusRes.json();
@@ -168,15 +168,15 @@ export async function fetchWithTask({
             }
 
             if (signal?.aborted) {
-                throw new Error('Operation aborted');
+                throw new Error('操作已取消');
             }
 
             if (op.status === 'completed') {
-                if (op.result === undefined) throw new Error('Result missing');
+                if (op.result === undefined) throw new Error('缺少操作结果');
                 return op.result;
             }
             if (op.status === 'failed') {
-                throw new Error(op.error || 'Operation failed');
+                throw new Error(op.error || '操作失败');
             }
 
             await new Promise(res => setTimeout(res, pollIntervalMs));
@@ -219,10 +219,10 @@ export async function fetchSSE({
             if (msg.event === 'FatalError' || msg.event === 'error') {
                 let errMes: string;
                 try {
-                    errMes = JSON.parse(msg.data).error || "Server error";
+                    errMes = JSON.parse(msg.data).error || "服务器错误";
                 }
                 catch (e) {
-                    errMes = msg.data || "Server error";
+                    errMes = msg.data || "服务器错误";
                 }
 
                 throw new Error(errMes);
@@ -236,13 +236,13 @@ export async function fetchSSE({
                 await onopen?.(response)
                 return;
             } else if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-                throw new Error('Fail to connect');
+                throw new Error('连接失败');
             }
             else if (response.status === 500) {
                 const json = await response.json();
-                throw new Error(json.error || 'Operation failed');
+                throw new Error(json.error || '操作失败');
             } else {
-                throw new Error('Fail to connect');
+                throw new Error('连接失败');
             }
         },
     });
@@ -269,12 +269,12 @@ export async function fetchSSETask({
 
         if (!startRes.ok) {
             const json = await startRes.json();
-            throw new Error(`Failed to start stream ${startRes.status}: ${json.error}`);
+            throw new Error(`启动流失败 ${startRes.status}：${json.error}`);
         }
 
         const startJson = await startRes.json();
         streamId = startJson.streamId;
-        if (!streamId) throw new Error('Missing streamId in start response');
+        if (!streamId) throw new Error('启动响应缺少 streamId');
     }
     else {
         streamId = prevStreamId;
@@ -294,12 +294,12 @@ export async function fetchSSETask({
                     headers: { 'Authorization': authorization },
                 });
             } catch (err) {
-                console.error('Failed to stop stream:', err);
+                console.error('停止流失败：', err);
             }
         };
         if (signal.aborted) {
             await abortHandler();
-            throw new Error('Operation aborted');
+            throw new Error('操作已取消');
         }
         signal.addEventListener('abort', abortHandler, { once: true });
     }
@@ -339,10 +339,10 @@ export async function fetchSSETask({
                         if (msg.event === 'FatalError' || msg.event === 'error') {
                             let errMes: string;
                             try {
-                                errMes = JSON.parse(msg.data).error || "Server error";
+                                errMes = JSON.parse(msg.data).error || "服务器错误";
                             }
                             catch (e) {
-                                errMes = msg.data || "Server error";
+                                errMes = msg.data || "服务器错误";
                             }
 
                             stopReceived = true;
@@ -361,13 +361,13 @@ export async function fetchSSETask({
                             await onopen?.(response, streamId)
                             return;
                         } else if (response.status >= 400 && response.status < 500 && response.status !== 429) {
-                            throw new Error('Fail to connect');
+                            throw new Error('连接失败');
                         }
                         else if (response.status === 500) {
                             const json = await response.json();
-                            throw new Error(json.error || 'Operation failed');
+                            throw new Error(json.error || '操作失败');
                         } else {
-                            throw new Error('Fail to connect');
+                            throw new Error('连接失败');
                         }
                     },
                 });

@@ -1,7 +1,7 @@
 {
   "name": "easyeda-copilot-mcp",
   "version": "1.0.3",
-  "description": "MCP server for EasyEDA Copilot",
+  "description": "EasyEDA Copilot 的 MCP 服务器中文本地版",
   "type": "module",
   "license": "MIT",
   "repository": {

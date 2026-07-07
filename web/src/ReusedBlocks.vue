@@ -4,18 +4,18 @@
 
         <div class="main-tabs">
             <IconButton :class="['main-tab', { active: activeMainTab === 'browse' }]" icon="Database"
-                @click="activeMainTab = 'browse'">Browse</IconButton>
+                @click="activeMainTab = 'browse'">浏览</IconButton>
             <IconButton :class="['main-tab', { active: activeMainTab === 'export' }]" icon="FileDown"
-                @click="activeMainTab = 'export'">Export</IconButton>
+                @click="activeMainTab = 'export'">导出</IconButton>
             <header class="editor-header">
                 <div class="header-actions">
                     <template v-if="activeMainTab === 'export'">
-                        <IconButton icon="Download" @click="loadFromEasyEDA" title="Load from EasyEDA" />
-                        <IconButton icon="FileDown" @click="loadFromFile" title="Load from file" />
-                        <IconButton icon="Save" @click="saveToFile" title="Save to file" />
-                        <IconButton icon="Sparkles" @click="autoFill" title="Auto fill with AI"
+                        <IconButton icon="Download" @click="loadFromEasyEDA" title="从 EasyEDA 载入" />
+                        <IconButton icon="FileDown" @click="loadFromFile" title="从文件载入" />
+                        <IconButton icon="Save" @click="saveToFile" title="保存到文件" />
+                        <IconButton icon="Sparkles" @click="autoFill" title="用 AI 自动补全"
                             :disabled="isAutoFilling" />
-                        <IconButton icon="Database" @click="addBlock" title="Add to database"
+                        <IconButton icon="Database" @click="addBlock" title="添加到数据库"
                             :disabled="isAddingBlock" />
                     </template>
                 </div>
@@ -24,41 +24,36 @@
 
         <section v-if="activeMainTab === 'browse'" class="browse-view">
             <section class="browse-panel">
-                <h2>Reused Blocks</h2>
-                <p>Read-only catalog of reusable recalculation blocks.</p>
+                <h2>复用模块</h2>
+                <p>只读查看可复用的参数重计算模块库。</p>
                 <div class="browse-toolbar">
                     <input v-model="browseSearch" type="search"
-                        placeholder="Filter current page by name, id, category or tag" />
+                        placeholder="按名称、ID、分类或标签过滤当前页" />
                     <CustomSelect v-model="browseValidatedFilter" :options="browseValidatedOptions" />
                     <CustomSelect v-model="browseLimit" :options="browseLimitOptions"
                         @update:model-value="changeBrowseLimit" />
                     <IconButton icon="RotateCw" variant="primary" :disabled="browseState.busy"
-                        @click="loadBrowseBlocks">Refresh
+                        @click="loadBrowseBlocks">刷新
                     </IconButton>
                 </div>
                 <div class="browse-pager">
                     <IconButton icon="ArrowLeft" :disabled="browseState.offset <= 0 || browseState.busy"
-                        @click="prevBrowsePage">Prev</IconButton>
+                        @click="prevBrowsePage">上一页</IconButton>
                     <div class="browse-pager-info">{{ browsePageInfo }}</div>
                     <IconButton icon="ArrowRight"
                         :disabled="browseState.offset + browseState.limit >= browseState.total || browseState.busy"
-                        @click="nextBrowsePage">Next</IconButton>
+                        @click="nextBrowsePage">下一页</IconButton>
                 </div>
                 <div class="browse-hint">
-                    Read-only mode. The page requests data from the server with offset/limit. Search and status filter
-                    are applied to the loaded page.
+                    当前为只读模式。页面按 offset/limit 从服务器读取数据，搜索和状态过滤仅作用于已载入的当前页。
                 </div>
             </section>
 
             <section class="browse-stats">
-                <div class="browse-card browse-stat"><strong>{{ browseState.total }}</strong><span>Total blocks in
-                        DB</span>
+                <div class="browse-card browse-stat"><strong>{{ browseState.total }}</strong><span>数据库模块总数</span>
                 </div>
-                <div class="browse-card browse-stat"><strong>{{ browseState.blocks.length }}</strong><span>Loaded this
-                        page</span></div>
-                <div class="browse-card browse-stat"><strong>{{ visibleBrowseBlocks.length }}</strong><span>Visible
-                        after
-                        filter</span></div>
+                <div class="browse-card browse-stat"><strong>{{ browseState.blocks.length }}</strong><span>当前页已载入</span></div>
+                <div class="browse-card browse-stat"><strong>{{ visibleBrowseBlocks.length }}</strong><span>过滤后可见</span></div>
             </section>
 
             <section class="browse-list">
@@ -66,23 +61,23 @@
                     <div class="browse-block-head">
                         <div>
                             <h3>{{ block.name }}</h3>
-                            <div class="browse-meta">{{ block.id }}; {{ block.category }}; updated {{
+                            <div class="browse-meta">{{ block.id }}; {{ block.category }}; 更新于 {{
                                 formatDate(block.updated_at) }}</div>
                         </div>
                         <div class="browse-actions">
-                            <span class="browse-tag">{{ block.validated ? 'validated' : 'not validated' }}</span>
+                            <span class="browse-tag">{{ block.validated ? '已验证' : '未验证' }}</span>
                             <IconButton icon="Download" @click="downloadBlock(block.id, 'asm')">ASM JSON</IconButton>
                             <IconButton icon="FileDown" @click="downloadBlock(block.id)">DB JSON</IconButton>
                         </div>
                     </div>
-                    <p class="browse-description">{{ block.description || 'No description' }}</p>
+                    <p class="browse-description">{{ block.description || '无描述' }}</p>
                     <div class="browse-tags">
                         <span v-for="item in browseBlockTags(block)" :key="item" class="browse-tag">{{ item }}</span>
                     </div>
                 </article>
 
                 <div v-if="!visibleBrowseBlocks.length" class="browse-card browse-empty">
-                    No blocks found for the current page/filter.
+                    当前页或过滤条件下未找到模块。
                 </div>
             </section>
             <p class="browse-status">{{ browseStatus }}</p>
@@ -92,34 +87,34 @@
 
             <!-- METADATA SECTION -->
             <section class="metadata-section">
-                <Collapsible title="Block Metadata" :default-open="true">
+                <Collapsible title="模块元数据" :default-open="true">
                     <div class="setting-group">
-                        <label for="block-name">Block Name</label>
-                        <input id="block-name" type="text" v-model="data.name" placeholder="e.g. Buck Converter" />
+                        <label for="block-name">模块名称</label>
+                        <input id="block-name" type="text" v-model="data.name" placeholder="例如 Buck Converter" />
                     </div>
                     <div class="setting-group">
-                        <label for="block-desc">Description</label>
+                        <label for="block-desc">描述</label>
                         <!-- <input id="block-desc" type="text" v-model="data.description"
                         placeholder="e.g. 5V/3A buck converter circuit" /> -->
 
                         <AdjTextarea id="block-desc" v-model="data.description"
-                            placeholder="e.g. 5V/3A buck converter circuit" />
+                            placeholder="例如 5V/3A 降压转换器电路" />
                     </div>
 
                     <div class="setting-group">
-                        <label for="block-category">Category</label>
+                        <label for="block-category">分类</label>
                         <CustomSelect id="block-category" v-model="data.category" :options="reusedCategoryOptions" />
                     </div>
                     <div class="setting-group">
-                        <label for="block-tags">Tags</label>
+                        <label for="block-tags">标签</label>
                         <div class="tag-picker">
                             <CustomSelect id="block-tags" v-model="selectedTag" :options="availableTagOptions" />
                             <IconButton icon="Plus" variant="ghost" :size="14" :disabled="!selectedTag"
-                                @click="addSelectedTag" title="Add tag" />
+                                @click="addSelectedTag" title="添加标签" />
                         </div>
                         <div v-if="data.tags.length" class="selected-tags">
                             <button v-for="tag in data.tags" :key="tag" type="button" class="tag-chip"
-                                @click="removeTag(tag)" :title="`Remove ${formatDisplayToken(tag)}`">
+                                @click="removeTag(tag)" :title="`移除 ${formatDisplayToken(tag)}`">
                                 <span>{{ formatDisplayToken(tag) }}</span>
                                 <Icon name="X" :size="12" />
                             </button>
@@ -130,58 +125,56 @@
 
             <!-- TABS -->
             <div class="tabs">
-                <button :class="['tab', { active: activeTab === 'ports' }]" @click="activeTab = 'ports'">Ports</button>
+                <button :class="['tab', { active: activeTab === 'ports' }]" @click="activeTab = 'ports'">端口</button>
                 <button :class="['tab', { active: activeTab === 'parameters' }]"
-                    @click="activeTab = 'parameters'">Parameters</button>
+                    @click="activeTab = 'parameters'">参数</button>
                 <!-- <button :class="['tab', { active: activeTab === 'constraints' }]"
                 @click="activeTab = 'constraints'">Constraints</button> -->
                 <button :class="['tab', { active: activeTab === 'components' }]"
-                    @click="activeTab = 'components'">Components</button>
+                    @click="activeTab = 'components'">器件</button>
             </div>
 
             <!-- PORTS TAB -->
             <section v-if="activeTab === 'ports'" class="tab-content">
-                <h2>Ports</h2>
-                <p class="section-description">Define circuit ports. Ports are bound to nets (signal_name) via the
-                    {PORT_XXX} template.</p>
+                <h2>端口</h2>
+                <p class="section-description">定义电路端口。端口通过 {PORT_XXX} 模板绑定到网络名（signal_name）。</p>
 
                 <div v-for="(port, idx) in data.circuit.recalculation_meta.ports" :key="idx" class="card">
                     <Collapsible :default-open="true">
                         <template #title>
                             <div class="card-title-row">
-                                <span class="card-title">Port #{{ idx + 1 }}</span>
-                                <IconButton icon="Trash2" variant="remove" @click="removePort(idx)" title="Remove port"
+                                <span class="card-title">端口 #{{ idx + 1 }}</span>
+                                <IconButton icon="Trash2" variant="remove" @click="removePort(idx)" title="移除端口"
                                     :size="14" />
                             </div>
                         </template>
                         <div class="field-row">
                             <div class="setting-group">
-                                <label for="port-name-{{ idx }}">Port Name</label>
+                                <label for="port-name-{{ idx }}">端口名称</label>
                                 <input :id="'port-name-' + idx" type="text" v-model="port.port_number"
-                                    placeholder="e.g. VIN" />
+                                    placeholder="例如 VIN" />
                             </div>
                             <div class="setting-group">
-                                <label for="port-desc-{{ idx }}">Description</label>
+                                <label for="port-desc-{{ idx }}">描述</label>
                                 <input :id="'port-desc-' + idx" type="text" v-model="port.description"
-                                    placeholder="e.g. INPUT VOLTAGE" />
+                                    placeholder="例如 输入电压" />
                             </div>
                             <div class="setting-group">
-                                <label for="port-param-{{ idx }}">Related Parameter</label>
+                                <label for="port-param-{{ idx }}">关联参数</label>
                                 <input :id="'port-param-' + idx" type="text" v-model="port.related_parameter"
-                                    placeholder="e.g. vin (optional)" />
+                                    placeholder="例如 vin（可选）" />
                             </div>
                         </div>
                     </Collapsible>
                 </div>
 
-                <IconButton icon="Plus" variant="primary" :size="14" @click="addPort">Add Port </IconButton>
+                <IconButton icon="Plus" variant="primary" :size="14" @click="addPort">添加端口</IconButton>
             </section>
 
             <!-- PARAMETERS TAB -->
             <section v-if="activeTab === 'parameters'" class="tab-content">
-                <h2>Parameters</h2>
-                <p class="section-description">Global circuit parameters with value ranges. Parameters with allow_recalc
-                    enabled are available for recalculation.</p>
+                <h2>参数</h2>
+                <p class="section-description">带取值范围的全局电路参数。启用 allow_recalc 后，该参数可参与重计算。</p>
 
                 <div v-for="(param, key) in data.circuit.recalculation_meta.parameters" :key="key" class="card">
                     <Collapsible :default-open="true">
@@ -189,29 +182,29 @@
                             <div class="card-title-row">
                                 <span class="card-title">{{ key }}</span>
                                 <IconButton icon="Trash2" variant="remove" @click="removeParameter(key as string)"
-                                    title="Remove parameter" :size="14" />
+                                    title="移除参数" :size="14" />
                             </div>
                         </template>
                         <div class="field-row">
                             <div class="setting-group">
-                                <label :for="`param-min-${key}`">Min</label>
+                                        <label :for="`param-min-${key}`">最小值</label>
                                 <input :id="'param-min-' + key" type="number" v-model.number="param.min"
                                     placeholder="—" />
                             </div>
                             <div class="setting-group">
-                                <label :for="`param-nom-${key}`">Nominal</label>
+                                        <label :for="`param-nom-${key}`">标称值</label>
                                 <input :id="'param-nom-' + key" type="number" v-model.number="param.nominal"
-                                    placeholder="Required" />
+                                    placeholder="必填" />
                             </div>
                             <div class="setting-group">
-                                <label :for="`param-max-${key}`">Max</label>
+                                        <label :for="`param-max-${key}`">最大值</label>
                                 <input :id="'param-max-' + key" type="number" v-model.number="param.max"
                                     placeholder="—" />
                             </div>
                             <div class="setting-group checkbox-group" style="margin: auto;">
                                 <label :for="`param-recalc-${key}`">
                                     <input :id="'param-recalc-' + key" type="checkbox" v-model="param.allow_recalc" />
-                                    Allow recalc
+                                    允许重计算
                                 </label>
                             </div>
                         </div>
@@ -220,12 +213,12 @@
 
                 <div class="add-parameter-row">
                     <div class="setting-group">
-                        <label for="new-param-name">New Parameter Name</label>
-                        <input id="new-param-name" type="text" v-model="newParamName" placeholder="e.g. Vout" />
+                        <label for="new-param-name">新参数名称</label>
+                        <input id="new-param-name" type="text" v-model="newParamName" placeholder="例如 Vout" />
                     </div>
                     <IconButton icon="Plus" variant="primary" :size="14" :disabled="!newParamName.trim()"
-                        @click="addParameter">Add
-                        Constraint
+                        @click="addParameter">添加
+                        参数
                     </IconButton>
                 </div>
             </section>
@@ -249,35 +242,32 @@
 
             <!-- COMPONENTS TAB -->
             <section v-if="activeTab === 'components'" class="tab-content">
-                <h2>Components</h2>
+                <h2>器件</h2>
                 <p class="section-description">
-                    Edit nets (signal_name) and recalculation formulas for components.
-                    Use the <code>{PORT_XXX}</code> or <code>{PARAM_XXX}</code> or <code>{PARAM_XXX_min}</code> or
-                    <code>{PARAM_XXX_max}</code> template to bind a net to a port — all
-                    identical
-                    signal_names will be
-                    replaced simultaneously.
+                    编辑器件的网络名（signal_name）和重计算公式。
+                    可使用 <code>{PORT_XXX}</code>、<code>{PARAM_XXX}</code>、<code>{PARAM_XXX_min}</code> 或
+                    <code>{PARAM_XXX_max}</code> 模板把网络绑定到端口或参数；所有相同的 signal_name 会同时替换。
                 </p>
 
                 <!-- Global Signal Name Replacement -->
                 <div class="card global-replace-card">
-                    <Collapsible title="Replace Signal Names (Global)" :default-open="true">
+                    <Collapsible title="全局替换信号名" :default-open="true">
                         <div class="field-row">
                             <div class="setting-group flex-grow">
-                                <label for="select-signal-name">Select Signal Name</label>
+                                <label for="select-signal-name">选择信号名</label>
                                 <CustomSelect id="select-signal-name" v-model="selectedSignalName"
                                     :options="signalNameOptions" />
                             </div>
                             <div class="setting-group flex-grow">
-                                <label for="new-signal-name">New Signal Name</label>
+                                <label for="new-signal-name">新信号名</label>
                                 <input id="new-signal-name" v-model="newSignalName" type="text"
-                                    placeholder="Enter new signal name" />
+                                    placeholder="输入新的信号名" />
                             </div>
                             <div class="button-group">
                                 <IconButton icon="Replace" variant="primary" :size="14"
                                     :disabled="!selectedSignalName || !newSignalName.trim()"
                                     @click="replaceSignalName(selectedSignalName, newSignalName)"
-                                    title="Replace all occurrences" />
+                                    title="替换全部匹配项" />
                             </div>
                         </div>
                     </Collapsible>
@@ -288,21 +278,21 @@
                         <template #title>
                             <div class="card-title-row">
                                 <span class="card-title">{{ comp.designator }} — {{ comp.value }}</span>
-                                <span v-if="comp.recalc" class="badge">recalc</span>
+                                <span v-if="comp.recalc" class="badge">重计算</span>
                             </div>
                         </template>
 
                         <!-- Pins -->
                         <div class="sub-section">
-                            <h3>Nets (Pins)</h3>
+                            <h3>网络（引脚）</h3>
                             <div v-for="(pin, pIdx) in comp.pins" :key="pIdx" class="pin-row">
-                                <span class="pin-label">Pin {{ pin.pin_number }} ({{ pin.name }})</span>
+                                <span class="pin-label">引脚 {{ pin.pin_number }}（{{ pin.name }}）</span>
                                 <div class="signal-input-wrapper">
                                     <input type="text" :value="pin.signal_name"
                                         @input="onSignalNameChange(pin.signal_name, ($event.target as HTMLInputElement).value)"
-                                        placeholder="signal_name" />
+                                        placeholder="信号名" />
                                     <button v-if="isPortSignal(pin.signal_name)" class="btn-icon btn-port-link"
-                                        @click="assignToPort(pin)" title="Link to port">
+                                        @click="assignToPort(pin)" title="关联到端口">
                                         <Icon name="Replace" :size="12" />
                                     </button>
                                 </div>
@@ -314,31 +304,31 @@
 
                         <!-- Recalc -->
                         <div class="sub-section">
-                            <h3>Recalculation</h3>
+                            <h3>重计算</h3>
                             <div v-if="comp.recalc" class="recalc-fields">
                                 <div class="setting-group">
-                                    <label for="recalc-formula-{{ cIdx }}">Formula</label>
+                                    <label for="recalc-formula-{{ cIdx }}">公式</label>
                                     <input :id="'recalc-formula-' + cIdx" type="text" v-model="comp.recalc.formula"
                                         placeholder="100000 * (Vout / 0.5 - 1)" />
                                 </div>
                                 <div class="field-row">
                                     <div class="setting-group">
-                                        <label for="recalc-unit-{{ cIdx }}">Unit</label>
+                                        <label for="recalc-unit-{{ cIdx }}">单位</label>
                                         <input :id="'recalc-unit-' + cIdx" type="text" v-model="comp.recalc.unit"
-                                            placeholder="Ohm" />
+                                            placeholder="欧姆" />
                                     </div>
                                     <div class="setting-group flex-grow">
-                                        <label for="recalc-lcsc-{{ cIdx }}">LCSC Query Template</label>
+                                        <label for="recalc-lcsc-{{ cIdx }}">LCSC 查询模板</label>
                                         <input :id="'recalc-lcsc-' + cIdx" type="text"
                                             v-model="comp.recalc.lcsc_query_template"
-                                            placeholder="resistor {value}Ohm smd 0603" />
+                                            placeholder="电阻 {value} 欧姆 贴片 0603" />
                                     </div>
                                 </div>
                                 <IconButton icon="Trash2" variant="remove" @click="comp.recalc = undefined"
-                                    title="Remove recalc" :size="14" />
+                                    title="移除重计算" :size="14" />
                             </div>
 
-                            <IconButton icon="Plus" variant="primary" :size="14" @click="addRecalc(comp)">Add Recalc
+                            <IconButton icon="Plus" variant="primary" :size="14" @click="addRecalc(comp)">添加重计算
                             </IconButton>
                         </div>
                     </Collapsible>
@@ -347,7 +337,7 @@
 
             <!-- JSON Preview -->
             <div class="json-preview">
-                <Collapsible title="JSON Preview" :default-open="false">
+                <Collapsible title="JSON 预览" :default-open="false">
                     <pre class="json-content">{{ JSON.stringify(data, null, 2) }}</pre>
                 </Collapsible>
             </div>
@@ -418,14 +408,14 @@ const browseState = reactive({
     busy: false,
 });
 const browseValidatedOptions = [
-    { value: 'all', label: 'All statuses' },
-    { value: 'true', label: 'Validated only' },
-    { value: 'false', label: 'Not validated' },
+    { value: 'all', label: '全部状态' },
+    { value: 'true', label: '仅已验证' },
+    { value: 'false', label: '未验证' },
 ];
 const browseLimitOptions = [
-    { value: '25', label: '25 per page' },
-    { value: '50', label: '50 per page' },
-    { value: '100', label: '100 per page' },
+    { value: '25', label: '每页 25 条' },
+    { value: '50', label: '每页 50 条' },
+    { value: '100', label: '每页 100 条' },
 ];
 
 const reusedCategoryValues = ReusedCategory().options;
@@ -523,7 +513,7 @@ const browsePageInfo = computed(() => {
     const page = Math.floor(browseState.offset / browseState.limit) + 1;
     const from = browseState.total === 0 ? 0 : browseState.offset + 1;
     const to = Math.min(browseState.offset + browseState.blocks.length, browseState.total);
-    return `Page ${page} - showing ${from}-${to} of ${browseState.total}`;
+    return `第 ${page} 页，显示 ${from}-${to} / ${browseState.total}`;
 });
 
 const browseLimit = computed({
@@ -549,7 +539,7 @@ function normalizeTags(tags: string[] | undefined): string[] {
 }
 
 function formatDate(timestamp?: number) {
-    if (!timestamp) return 'unknown';
+    if (!timestamp) return '未知';
     return new Date(timestamp).toLocaleString();
 }
 
@@ -569,7 +559,7 @@ function downloadBlock(id: string, type?: 'asm') {
 async function loadBrowseBlocks() {
     if (browseState.busy) return;
     browseState.busy = true;
-    browseStatus.value = 'Loading blocks...';
+    browseStatus.value = '正在加载模块...';
 
     try {
         const params = new URLSearchParams({
@@ -580,16 +570,16 @@ async function loadBrowseBlocks() {
             headers: { 'Authorization': authorization },
         });
         if (!response.ok) {
-            throw new Error('Failed to load blocks');
+            throw new Error('加载模块失败');
         }
         const payload = await response.json();
         browseState.blocks = payload.blocks || [];
         browseState.total = payload.total || 0;
         browseState.offset = payload.offset || 0;
         browseState.limit = payload.limit || browseState.limit;
-        browseStatus.value = `Loaded ${browseState.blocks.length} blocks.`;
+        browseStatus.value = `已加载 ${browseState.blocks.length} 个模块。`;
     } catch (error) {
-        browseStatus.value = error instanceof Error ? error.message : 'Failed to load blocks';
+        browseStatus.value = error instanceof Error ? error.message : '加载模块失败';
     } finally {
         browseState.busy = false;
     }
@@ -739,14 +729,14 @@ async function autoFill() {
 
         if (!res.ok) {
             const errorText = await res.text();
-            throw new Error(`Failed to auto fill: ${res.status} ${errorText}`);
+            throw new Error(`自动补全失败：${res.status} ${errorText}`);
         }
 
         const result = await res.json();
         applyData(result.result);
-        alert('Auto fill completed successfully');
+        alert('自动补全完成');
     } catch (err) {
-        alert('Error during auto fill: ' + (err instanceof Error ? err.message : 'Unknown error'));
+        alert('自动补全出错：' + (err instanceof Error ? err.message : '未知错误'));
     } finally {
         isAutoFilling.value = false;
     }
@@ -756,11 +746,11 @@ async function addBlock() {
     if (isAddingBlock.value) return;
 
     if (!data.name.trim()) {
-        alert('Please enter block name before adding to database');
+        alert('添加到数据库前，请先填写模块名称');
         return;
     }
     if (!reusedCategorySet.has(data.category)) {
-        alert('Please select a valid category before adding to database');
+        alert('添加到数据库前，请选择有效分类');
         return;
     }
 
@@ -786,13 +776,13 @@ async function addBlock() {
 
         if (!res.ok) {
             const errorText = await res.text();
-            throw new Error(`Failed to add block: ${res.status} ${errorText}`);
+            throw new Error(`添加模块失败：${res.status} ${errorText}`);
         }
 
         const result = await res.json();
-        alert('Block added to database successfully');
+        alert('模块已成功添加到数据库');
     } catch (err) {
-        alert('Error adding block: ' + (err instanceof Error ? err.message : 'Unknown error'));
+        alert('添加模块出错：' + (err instanceof Error ? err.message : '未知错误'));
     } finally {
         isAddingBlock.value = false;
     }
@@ -803,20 +793,20 @@ async function loadFromEasyEDA() {
     try {
         const eda = (window as any).eda;
         if (!eda?.getAsmCircuit) {
-            alert('EasyEDA API not available');
+            alert('EasyEDA API 不可用');
             return;
         }
 
         const circuit = await eda.getAsmCircuit();
         if (!circuit) {
-            alert('No circuit data received from EasyEDA');
+            alert('未从 EasyEDA 收到电路数据');
             return;
         }
 
         applyData(circuit, true);
-        alert('Loaded circuit from EasyEDA successfully');
+        alert('已从 EasyEDA 成功载入电路');
     } catch (err) {
-        alert('Failed to load from EasyEDA: ' + (err instanceof Error ? err.message : 'Unknown error'));
+        alert('从 EasyEDA 载入失败：' + (err instanceof Error ? err.message : '未知错误'));
     }
 }
 
@@ -836,7 +826,7 @@ function loadFromFile() {
             const parsed = JSON.parse(content);
             applyData({ ...parsed, ...parsed.circuit }, true);
         } catch (err) {
-            alert('Failed to load file: ' + (err instanceof Error ? err.message : 'Invalid format'));
+            alert('载入文件失败：' + (err instanceof Error ? err.message : '格式无效'));
         } finally {
             document.body.removeChild(input);
         }

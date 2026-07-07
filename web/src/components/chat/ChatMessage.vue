@@ -22,7 +22,7 @@
                     </div>
                 </div>
 
-                <Collapsible v-if="msg.thinking" title="Thinking" :default-open="false">
+                <Collapsible v-if="msg.thinking" title="思考过程" :default-open="false">
                     <p class="thinking">{{ msg.thinking }}</p>
                 </Collapsible>
 
@@ -43,7 +43,7 @@
 
             <div v-if="msg.role === 'human' && msg.checkpoint" class="backwards-nav">
                 <span class="line"></span>
-                <IconButton @click="restoreCheckpoint" icon="Bookmark" class="backward" :size="11">Restore checkpoint
+                <IconButton @click="restoreCheckpoint" icon="Bookmark" class="backward" :size="11">恢复检查点
                 </IconButton>
                 <span class="line"></span>
             </div>
@@ -93,17 +93,17 @@ const restoreCheckpoint = () => {
         if (props.msg.checkpoint)
             checkpointer.restore(props.msg.checkpoint)
         else
-            showToastMessage('Checkpoint not found', 'error');
+            showToastMessage('未找到检查点', 'error');
     else
-        showToastMessage('Checkpointer not allowed', 'error');
+        showToastMessage('当前环境不允许使用检查点', 'error');
 }
 
 const copy = async () => {
     try {
         await navigator.clipboard.writeText(props.msg.content);
-        showToastMessage('Copied', 'success')
+        showToastMessage('已复制', 'success')
     } catch (err) {
-        showToastMessage('Error with copy', 'warn')
+        showToastMessage('复制失败', 'warn')
     }
 }
 

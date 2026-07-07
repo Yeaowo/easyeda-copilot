@@ -2,7 +2,7 @@
     <div class="model-select-wrapper">
         <div class="model-input-container" ref="wrapper">
             <input ref="inputRef" :value="inputValue" type="text"
-                :placeholder="props.placeholder || 'Select or type model name'" @input="onInput" @change="onChange"
+                :placeholder="props.placeholder || '选择或输入模型名称'" @input="onInput" @change="onChange"
                 @focus="openDropdown" @keydown.arrow-down="navigateDown" @keydown.arrow-up="navigateUp"
                 @keydown.enter="selectCurrent" @keydown.escape="closeDropdown" @keydown.tab="closeDropdown"
                 class="model-input" />
@@ -22,14 +22,14 @@
                             <Icon v-if="model.id === modelValue" name="Check" size="14" class="item-checkmark" />
                         </button>
                         <div v-if="filteredModels.length === 0 && models.length > 0" class="dropdown-empty">
-                            No models match "{{ inputValue }}"
+                            没有匹配 "{{ inputValue }}" 的模型
                         </div>
                         <div v-if="models.length === 0 && !isLoading" class="dropdown-empty">
-                            No models.
+                            没有模型。
                         </div>
                         <div v-if="isLoading" class="dropdown-loading">
                             <Icon name="LoaderCircle" size="14" class="rotating" />
-                            Loading...
+                            正在加载...
                         </div>
                     </div>
                 </div>

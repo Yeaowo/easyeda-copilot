@@ -6,7 +6,7 @@
                 <div class="project-header">
                     <div class="project-header-top">
                         <div style="word-wrap: break-word;">
-                            <h3 class="project-name">{{ result?.circuit?.metadata?.project_name || 'Untitled Project' }}
+                            <h3 class="project-name">{{ result?.circuit?.metadata?.project_name || '未命名项目' }}
                             </h3>
                             <pre class="project-description">{{ result?.circuit?.metadata?.description }}</pre>
                         </div>
@@ -18,7 +18,7 @@
                 <Collapsible v-if="result?.circuit?.blocks?.length" class="blocks-section">
                     <template #title>
                         <span class="custom-collapsible-title">
-                            <span class="label">{{ result.circuit.blocks.length }} Structural blocks</span>
+                            <span class="label">{{ result.circuit.blocks.length }} 个结构块</span>
                         </span>
                     </template>
 
@@ -29,7 +29,7 @@
                             </div>
                             <pre class="block-description">{{ block.description }}</pre>
                             <div v-if="block.next_block_names?.length" class="next-blocks">
-                                <span class="label">Related blocks:</span>
+                                <span class="label">相关块：</span>
                                 <div class="tags">
                                     <span v-for="nextBlock in block.next_block_names" :key="nextBlock" class="tag">
                                         {{ nextBlock }}
@@ -44,7 +44,7 @@
                 <Collapsible v-if="result?.circuit?.reused_blocks?.length" class="reused-blocks-section">
                     <template #title>
                         <span class="custom-collapsible-title">
-                            <span class="label">{{ result.circuit.reused_blocks.length }} Reused blocks</span>
+                            <span class="label">{{ result.circuit.reused_blocks.length }} 个复用模块</span>
                         </span>
                     </template>
 
@@ -56,7 +56,7 @@
                             <pre class="block-description">{{ block.description }}</pre>
                             <div class="reused-block-details">
                                 <div class="detail-row">
-                                    <span class="label">Category:</span>
+                                    <span class="label">分类：</span>
                                     <span class="value">{{ formatCategory(block.category) }}</span>
                                 </div>
                                 <div class="detail-row">
@@ -65,7 +65,7 @@
                                 </div>
                             </div>
                             <div v-if="block.tags?.length" class="next-blocks">
-                                <span class="label">Tags:</span>
+                                <span class="label">标签：</span>
                                 <div class="tags">
                                     <span v-for="tag in block.tags" :key="tag" class="tag">
                                         {{ formatTag(tag) }}
@@ -80,7 +80,7 @@
                     <template #title>
                         <span class="custom-collapsible-title add">
                             <span class="symbol">+{{ components.length }}</span>
-                            <span class="label">Components</span>
+                            <span class="label">器件</span>
                         </span>
                     </template>
                     <div class="components-list">
@@ -91,11 +91,11 @@
                             </div>
                             <div class="component-details">
                                 <div class="detail-row">
-                                    <span class="label">Block:</span>
+                                    <span class="label">所属块：</span>
                                     <span class="value">{{ component.block_name }}</span>
                                 </div>
                                 <div v-if="component.search_query" class="detail-row">
-                                    <span class="label">Request:</span>
+                                    <span class="label">请求：</span>
                                     <span class="value">{{ component.search_query }}</span>
                                 </div>
                                 <div v-if="component.part_uuid" class="detail-row">
@@ -107,9 +107,9 @@
                                 <table class="pins-table">
                                     <thead>
                                         <tr>
-                                            <th>Pin</th>
-                                            <th>Name</th>
-                                            <th>Signal</th>
+                                            <th>引脚</th>
+                                            <th>名称</th>
+                                            <th>信号</th>
                                         </tr>
                                     </thead>
                                     <tbody>
@@ -131,7 +131,7 @@
                     <template #title>
                         <span class="custom-collapsible-title minus">
                             <span class="symbol">-{{ result.circuit.rm_components.length }}</span>
-                            <span class="label">Removed components</span>
+                            <span class="label">已移除器件</span>
                         </span>
                     </template>
                     <div class="rm-components-list">
@@ -147,14 +147,14 @@
                     <template #title>
                         <span class="custom-collapsible-title add">
                             <span class="symbol">+{{ result.circuit.added_net.length }}</span>
-                            <span class="label">Added nets</span>
+                            <span class="label">新增网络</span>
                         </span>
                     </template>
                     <div class="added-net-list">
                         <div v-for="(net, idx) in result.circuit.added_net" :key="idx" class="net-item">
                             <div class="net-header">
                                 <span class="designator">{{ net.designator }}</span>
-                                <span class="pin-number">Pin {{ net.pin_number }}</span>
+                                <span class="pin-number">引脚 {{ net.pin_number }}</span>
                                 <span class="net-name">{{ net.net }}</span>
                             </div>
                         </div>
@@ -166,14 +166,14 @@
                     <template #title>
                         <span class="custom-collapsible-title minus">
                             <span class="symbol">-{{ result.circuit.rm_net.length }}</span>
-                            <span class="label">Remove nets</span>
+                            <span class="label">移除网络</span>
                         </span>
                     </template>
                     <div class="added-net-list">
                         <div v-for="(net, idx) in result.circuit.rm_net" :key="idx" class="net-item">
                             <div class="net-header">
                                 <span class="designator">{{ net.designator }}</span>
-                                <span class="pin-number">Pin {{ net.pin_number }}</span>
+                                <span class="pin-number">引脚 {{ net.pin_number }}</span>
                                 <span class="net-name">{{ net.net }}</span>
                             </div>
                         </div>
@@ -185,8 +185,7 @@
                 <Collapsible v-if="result?.circuit?.replace_components?.length" class="replace-components-section">
                     <template #title>
                         <span class="custom-collapsible-title">
-                            <span class="label">{{ result.circuit.replace_components.length }} Replaced
-                                components</span>
+                            <span class="label">{{ result.circuit.replace_components.length }} 个已替换器件</span>
                         </span>
                     </template>
 
@@ -202,7 +201,7 @@
             <Collapsible v-if="result?.blockDiagram" class="pdf-section">
                 <template #title>
                     <span class="custom-collapsible-title">
-                        <span class="label">Block diagram</span>
+                        <span class="label">框图</span>
                     </span>
                 </template>
 
@@ -213,7 +212,7 @@
 
             <div class="project-footer">
                 <IconButton class="assemble-button" variant="primary" @click="assembleCircuitHandler" icon="Play">
-                    Assemble circuit
+                    装配电路
                 </IconButton>
             </div>
         </div>
@@ -250,7 +249,7 @@ const formatTag = (tag: string) => formatDisplayToken(tag);
 onMounted(() => {
     emit('inline-buttons', [{
         icon: 'Play',
-        text: 'Assemble circuit',
+        text: '装配电路',
         handler: () => assembleCircuitHandler()
     }])
 })

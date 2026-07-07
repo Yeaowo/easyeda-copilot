@@ -1,8 +1,7 @@
 <template>
     <div class="simulate-view-container">
         <div v-if="!isSettingsOpen" class="container">
-            <IconButton variant="primary" class="simulate" icon="Play" @click="openSettings">Run spice simulate with
-                selected</IconButton>
+            <IconButton variant="primary" class="simulate" icon="Play" @click="openSettings">使用所选内容运行 SPICE 仿真</IconButton>
         </div>
 
         <div v-else class="settings-full-page">
@@ -10,7 +9,7 @@
                 <ErrorBanner :message="errorMessage" :type="errorType" />
             </div>
 
-            <Stepper :steps="steps" :finish-button-text="isRunning ? 'Stop' : 'Run simulate'"
+            <Stepper :steps="steps" :finish-button-text="isRunning ? '停止' : '运行仿真'"
                 :finish-button-icon="isRunning ? 'Square' : 'Play'"
                 @finish="isRunning ? stopSimulation() : runSimulation()">
                 <StepPanels>
@@ -18,21 +17,20 @@
                         <div class="settings-content">
                             <div class="sources-section">
                                 <div class="section-header">
-                                    <h3>Input Sources</h3>
+                                    <h3>输入源</h3>
                                     <!-- <IconButton icon="Plus" :size="16" variant="primary"
                                         @click="autoDetectInputSources">Auto
                                         detect</IconButton> -->
-                                    <IconButton icon="Plus" :size="16" variant="primary" @click="addInputSource">Add
-                                        Input Source</IconButton>
+                                    <IconButton icon="Plus" :size="16" variant="primary" @click="addInputSource">添加输入源</IconButton>
                                 </div>
 
                                 <div v-if="inputSources.length === 0" class="empty-list">
-                                    No input sources added. Click "Add Input Source" to begin.
+                                    尚未添加输入源。点击“添加输入源”开始。
                                 </div>
 
                                 <div v-for="(source, index) in inputSources" :key="source.id" class="source-item">
                                     <div class="source-header">
-                                        <span class="source-label">Source {{ index + 1 }}</span>
+                                        <span class="source-label">输入源 {{ index + 1 }}</span>
                                         <IconButton variant="remove" icon="Trash2" :size="16"
                                             @click="removeInputSource(source.id)"></IconButton>
                                     </div>
@@ -42,19 +40,19 @@
                                             <NetInput v-model="source.signalName" />
                                         </div>
                                         <div class="form-group">
-                                            <label>Signal Type</label>
+                                            <label>信号类型</label>
                                             <CustomSelect :model-value="source.type" :options="[
                                                 { label: 'DC', value: 'dc' },
-                                                { label: 'Sine', value: 'sin' },
-                                                { label: 'Pulse', value: 'pulse' },
-                                                { label: 'Saw', value: 'saw' },
-                                                { label: 'Reverse Saw', value: 'rsaw' },
+                                                { label: '正弦', value: 'sin' },
+                                                { label: '脉冲', value: 'pulse' },
+                                                { label: '锯齿', value: 'saw' },
+                                                { label: '反向锯齿', value: 'rsaw' },
                                             ]" @update:model-value="updateSourceType(source.id, $event)" />
                                         </div>
 
                                         <div v-if="source.type === 'dc'" class="source-fields">
                                             <div class="form-group">
-                                                <label :for="`dc-voltage-${source.id}`">Voltage (V)</label>
+                                                <label :for="`dc-voltage-${source.id}`">电压 (V)</label>
 
                                                 <UnitInput :id="`dc-voltage-${source.id}`" variant="voltage"
                                                     v-model="source.amplitude" placeholder="0" />
@@ -63,17 +61,17 @@
 
                                         <div v-if="source.type === 'sin'" class="source-fields">
                                             <div class="form-group">
-                                                <label :for="`sin-amplitude-${source.id}`">Amplitude (V)</label>
+                                                <label :for="`sin-amplitude-${source.id}`">幅度 (V)</label>
                                                 <UnitInput :id="`sin-amplitude-${source.id}`" variant="voltage"
                                                     v-model="source.amplitude" placeholder="1" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-offset-${source.id}`">Offset (V)</label>
+                                                <label :for="`sin-offset-${source.id}`">偏置 (V)</label>
                                                 <UnitInput :id="`sin-offset-${source.id}`" variant="voltage"
                                                     v-model="source.offset" placeholder="0" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-frequency-${source.id}`">Frequency (Hz)</label>
+                                                <label :for="`sin-frequency-${source.id}`">频率 (Hz)</label>
                                                 <UnitInput :id="`sin-frequency-${source.id}`" variant="freq"
                                                     v-model="source.frequency" />
                                             </div>
@@ -81,22 +79,22 @@
 
                                         <div v-if="source.type === 'pulse'" class="source-fields">
                                             <div class="form-group">
-                                                <label :for="`sin-amplitude-${source.id}`">Amplitude (V)</label>
+                                                <label :for="`sin-amplitude-${source.id}`">幅度 (V)</label>
                                                 <UnitInput :id="`sin-amplitude-${source.id}`" variant="voltage"
                                                     v-model="source.amplitude" placeholder="1" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-offset-${source.id}`">Offset (V)</label>
+                                                <label :for="`sin-offset-${source.id}`">偏置 (V)</label>
                                                 <UnitInput :id="`sin-offset-${source.id}`" variant="voltage"
                                                     v-model="source.offset" placeholder="0" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-frequency-${source.id}`">Frequency (Hz)</label>
+                                                <label :for="`sin-frequency-${source.id}`">频率 (Hz)</label>
                                                 <UnitInput :id="`sin-frequency-${source.id}`" variant="freq"
                                                     v-model="source.frequency" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-fill-${source.id}`">Fill (%)</label>
+                                                <label :for="`sin-fill-${source.id}`">占空比 (%)</label>
                                                 <input type="number" :id="`sin-frequency-${source.id}`"
                                                     v-model="source.fill">
                                             </div>
@@ -104,17 +102,17 @@
 
                                         <div v-if="source.type === 'saw'" class="source-fields">
                                             <div class="form-group">
-                                                <label :for="`sin-amplitude-${source.id}`">Amplitude (V)</label>
+                                                <label :for="`sin-amplitude-${source.id}`">幅度 (V)</label>
                                                 <UnitInput :id="`sin-amplitude-${source.id}`" variant="voltage"
                                                     v-model="source.amplitude" placeholder="1" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-offset-${source.id}`">Offset (V)</label>
+                                                <label :for="`sin-offset-${source.id}`">偏置 (V)</label>
                                                 <UnitInput :id="`sin-offset-${source.id}`" variant="voltage"
                                                     v-model="source.offset" placeholder="0" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-frequency-${source.id}`">Frequency (Hz)</label>
+                                                <label :for="`sin-frequency-${source.id}`">频率 (Hz)</label>
                                                 <UnitInput :id="`sin-frequency-${source.id}`" variant="freq"
                                                     v-model="source.frequency" />
                                             </div>
@@ -122,17 +120,17 @@
 
                                         <div v-if="source.type === 'rsaw'" class="source-fields">
                                             <div class="form-group">
-                                                <label :for="`sin-amplitude-${source.id}`">Amplitude (V)</label>
+                                                <label :for="`sin-amplitude-${source.id}`">幅度 (V)</label>
                                                 <UnitInput :id="`sin-amplitude-${source.id}`" variant="voltage"
                                                     v-model="source.amplitude" placeholder="1" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-offset-${source.id}`">Offset (V)</label>
+                                                <label :for="`sin-offset-${source.id}`">偏置 (V)</label>
                                                 <UnitInput :id="`sin-offset-${source.id}`" variant="voltage"
                                                     v-model="source.offset" placeholder="0" />
                                             </div>
                                             <div class="form-group">
-                                                <label :for="`sin-frequency-${source.id}`">Frequency (Hz)</label>
+                                                <label :for="`sin-frequency-${source.id}`">频率 (Hz)</label>
                                                 <UnitInput :id="`sin-frequency-${source.id}`" variant="freq"
                                                     v-model="source.frequency" />
                                             </div>
@@ -147,18 +145,17 @@
                         <div class="settings-content">
                             <div class="outputs-section">
                                 <div class="section-header">
-                                    <h3>Output Signals</h3>
-                                    <IconButton icon="Plus" :size="16" variant="primary" @click="addOutputSignal">Add
-                                        Output Signal</IconButton>
+                                    <h3>输出信号</h3>
+                                    <IconButton icon="Plus" :size="16" variant="primary" @click="addOutputSignal">添加输出信号</IconButton>
                                 </div>
 
                                 <div v-if="outputSignals.length === 0" class="empty-list">
-                                    No output signals added. Click "Add Output Signal" to begin.
+                                    尚未添加输出信号。点击“添加输出信号”开始。
                                 </div>
 
                                 <div v-for="(signal, index) in outputSignals" :key="signal.id" class="output-item">
                                     <div class="output-header">
-                                        <span class="output-label">Output {{ index + 1 }}</span>
+                                        <span class="output-label">输出 {{ index + 1 }}</span>
                                         <IconButton variant="remove" icon="Trash2" :size="16"
                                             @click="removeOutputSignal(signal.id)"></IconButton>
                                     </div>
@@ -174,30 +171,30 @@
                         <div class="settings-content">
                             <div class="settings-section">
                                 <div class="section-header">
-                                    <h3>Simulation Settings</h3>
+                                    <h3>仿真设置</h3>
                                 </div>
 
                                 <div class="settings-form">
                                     <div class="form-group">
-                                        <label for="simulation-type">Simulation Type</label>
+                                        <label for="simulation-type">仿真类型</label>
                                         <CustomSelect :model-value="simulationType" :options="[
-                                            { label: 'Transient (TRAN)', value: 'tran' },
-                                            { label: 'AC Analysis', value: 'ac' },
-                                            { label: 'DC Sweep', value: 'dc' },
-                                            { label: 'Operating Point (OP)', value: 'op' }
+                                            { label: '瞬态分析 (TRAN)', value: 'tran' },
+                                            { label: '交流分析', value: 'ac' },
+                                            { label: '直流扫描', value: 'dc' },
+                                            { label: '工作点 (OP)', value: 'op' }
                                         ]" @update:model-value="simulationType = $event" />
                                     </div>
 
                                     <!-- Transient Settings -->
                                     <div v-if="simulationType === 'tran'" class="form-row">
                                         <div class="form-group">
-                                            <label for="step-time">Step Time</label>
+                                            <label for="step-time">步进时间</label>
                                             <UnitInput id="step-time" variant="time" v-model="stepTime"
                                                 placeholder="1" />
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="end-time">End Time</label>
+                                            <label for="end-time">结束时间</label>
                                             <UnitInput id="end-time" variant="time" v-model="endTime" placeholder="5" />
                                         </div>
                                     </div>
@@ -205,28 +202,28 @@
                                     <!-- AC Analysis Settings -->
                                     <div v-if="simulationType === 'ac'" class="form-row">
                                         <div class="form-group">
-                                            <label for="start-freq">Start Frequency (Hz)</label>
+                                            <label for="start-freq">起始频率 (Hz)</label>
                                             <UnitInput id="start-freq" variant="freq" v-model="acStartFreq"
                                                 placeholder="10" />
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="end-freq">End Frequency (Hz)</label>
+                                            <label for="end-freq">结束频率 (Hz)</label>
                                             <UnitInput id="end-freq" variant="freq" v-model="acEndFreq"
                                                 placeholder="1e6" />
                                         </div>
                                     </div>
                                     <div v-if="simulationType === 'ac'" class="form-group">
-                                        <label for="points-per-decade">Points per Decade</label>
+                                        <label for="points-per-decade">每十倍频程点数</label>
                                         <input type="number" id="points-per-decade" v-model="acPointsPerDecade" step="1"
                                             placeholder="100" />
                                     </div>
                                     <div v-if="simulationType === 'ac'" class="form-group">
-                                        <label for="sweep-type">Sweep Type</label>
+                                        <label for="sweep-type">扫描类型</label>
                                         <CustomSelect :model-value="acSweepType" :options="[
-                                            { label: 'Decade (dec)', value: 'dec' },
-                                            { label: 'Octave (oct)', value: 'oct' },
-                                            { label: 'Linear (lin)', value: 'lin' }
+                                            { label: '十倍频程 (dec)', value: 'dec' },
+                                            { label: '八度 (oct)', value: 'oct' },
+                                            { label: '线性 (lin)', value: 'lin' }
                                         ]" @update:model-value="acSweepType = $event" />
                                     </div>
 
@@ -236,19 +233,19 @@
                                     </div>
                                     <div v-if="simulationType === 'dc'" class="form-row">
                                         <div class="form-group">
-                                            <label for="dc-start">Start Value (V)</label>
+                                            <label for="dc-start">起始值 (V)</label>
                                             <UnitInput id="dc-start" variant="voltage" v-model="dcStartValue"
                                                 placeholder="0" />
                                         </div>
 
                                         <div class="form-group">
-                                            <label for="dc-end">End Value (V)</label>
+                                            <label for="dc-end">结束值 (V)</label>
                                             <UnitInput id="dc-end" variant="voltage" v-model="dcEndValue"
                                                 placeholder="5" />
                                         </div>
                                     </div>
                                     <div v-if="simulationType === 'dc'" class="form-group">
-                                        <label for="dc-step">Step Value (V)</label>
+                                        <label for="dc-step">步进值 (V)</label>
                                         <UnitInput id="dc-step" variant="voltage" v-model="dcStepValue"
                                             placeholder="0.1" />
                                     </div>
@@ -259,12 +256,11 @@
 
                             <div class="settings-section">
                                 <div class="section-header">
-                                    <h3>Error Tolerances</h3>
+                                    <h3>误差容限</h3>
                                 </div>
 
                                 <p class="section-description">
-                                    Control the accuracy of the simulation. Lower values increase accuracy but slow down
-                                    computation.
+                                    控制仿真精度。数值越低精度越高，但计算速度会变慢。
                                 </p>
 
                                 <div class="settings-form">
@@ -273,15 +269,14 @@
                                             <label for="abstol">ABSTOL (A)</label>
                                             <UnitInput id="abstol" variant="current" v-model="abstol"
                                                 placeholder="1p" />
-                                            <span class="field-description">Absolute current tolerance in Amperes</span>
+                                            <span class="field-description">绝对电流容差，单位安培</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="reltol">RELTOL</label>
                                             <input type="number" id="reltol" v-model="reltol" step="0.001"
                                                 placeholder="0.001" />
-                                            <span class="field-description">Relative tolerance for voltages and currents
-                                                (0.001 = 0.1%)</span>
+                                            <span class="field-description">电压和电流的相对容差（0.001 = 0.1%）</span>
                                         </div>
                                     </div>
 
@@ -289,14 +284,14 @@
                                         <div class="form-group">
                                             <label for="vntol">VNTOL (V)</label>
                                             <UnitInput id="vntol" variant="voltage" v-model="vntol" placeholder="1u" />
-                                            <span class="field-description">Absolute voltage tolerance in Volts</span>
+                                            <span class="field-description">绝对电压容差，单位伏特</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="chgtol">CHGTOL (C)</label>
                                             <UnitInput id="chgtol" variant="charge" v-model="chgtol"
                                                 placeholder="10f" />
-                                            <span class="field-description">Absolute charge tolerance in Coulombs</span>
+                                            <span class="field-description">绝对电荷容差，单位库仑</span>
                                         </div>
                                     </div>
 
@@ -305,16 +300,14 @@
                                             <label for="trtol">TRTOL</label>
                                             <input type="number" id="trtol" v-model="trtol" step="0.1"
                                                 placeholder="7.0" />
-                                            <span class="field-description">Time step error coefficient. Lower = more
-                                                accurate .tran steps</span>
+                                            <span class="field-description">时间步误差系数。越低则 .tran 步进越精确</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="pivrel">PIVREL</label>
                                             <input type="number" id="pivrel" v-model="pivrel" step="1e-3"
                                                 placeholder="1e-3" />
-                                            <span class="field-description">Relative pivot threshold for matrix
-                                                selection</span>
+                                            <span class="field-description">矩阵选择的相对主元阈值</span>
                                         </div>
                                     </div>
 
@@ -322,19 +315,18 @@
                                         <label for="pivtol">PIVTOL</label>
                                         <input type="number" id="pivtol" v-model="pivtol" step="1e-13"
                                             placeholder="1e-13" />
-                                        <span class="field-description">Absolute pivot threshold for matrix
-                                            selection</span>
+                                        <span class="field-description">矩阵选择的绝对主元阈值</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="settings-section">
                                 <div class="section-header">
-                                    <h3>Iteration Limits</h3>
+                                    <h3>迭代限制</h3>
                                 </div>
 
                                 <p class="section-description">
-                                    Define when the simulator should stop iterating or adjust the calculation step.
+                                    定义仿真器何时停止迭代或调整计算步长。
                                 </p>
 
                                 <div class="settings-form">
@@ -342,15 +334,13 @@
                                         <div class="form-group">
                                             <label for="itl1">ITL1 (DC Op Point)</label>
                                             <input type="number" id="itl1" v-model="itl1" step="1" placeholder="100" />
-                                            <span class="field-description">Iteration limit for DC operating point
-                                                analysis</span>
+                                            <span class="field-description">直流工作点分析的迭代限制</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="itl2">ITL2 (DC Sweep)</label>
                                             <input type="number" id="itl2" v-model="itl2" step="1" placeholder="50" />
-                                            <span class="field-description">Iteration limit for each DC sweep point (.DC
-                                                analysis)</span>
+                                            <span class="field-description">每个直流扫描点（.DC 分析）的迭代限制</span>
                                         </div>
                                     </div>
 
@@ -358,45 +348,41 @@
                                         <div class="form-group">
                                             <label for="itl4">ITL4 (TRAN Point)</label>
                                             <input type="number" id="itl4" v-model="itl4" step="1" placeholder="10" />
-                                            <span class="field-description">Iteration limit per transient point.
-                                                Exceeding reduces timestep</span>
+                                            <span class="field-description">每个瞬态点的迭代限制。超过后会降低时间步长</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="itl5">ITL5 (Total TRAN)</label>
                                             <input type="number" id="itl5" v-model="itl5" step="1" placeholder="5000" />
-                                            <span class="field-description">Total iteration limit for entire transient
-                                                analysis (0 = infinite)</span>
+                                            <span class="field-description">整个瞬态分析的总迭代限制（0 表示无限制）</span>
                                         </div>
                                     </div>
 
                                     <div class="form-group">
                                         <label for="itl6">ITL6 (Source Stepping)</label>
                                         <input type="number" id="itl6" v-model="itl6" step="1" placeholder="0" />
-                                        <span class="field-description">Iteration limit for Source Stepping convergence
-                                            algorithm</span>
+                                        <span class="field-description">源步进收敛算法的迭代限制</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="settings-section">
                                 <div class="section-header">
-                                    <h3>Analysis Methods</h3>
+                                    <h3>分析方法</h3>
                                 </div>
 
                                 <p class="section-description">
-                                    Configure numerical integration methods and convergence aids.
+                                    配置数值积分方法和收敛辅助选项。
                                 </p>
 
                                 <div class="settings-form">
                                     <div class="form-group">
                                         <label for="method">METHOD</label>
                                         <CustomSelect :model-value="method" :options="[
-                                            { label: 'Trapezoidal (trap)', value: 'trap' },
-                                            { label: 'Gear', value: 'gear' }
+                                            { label: '梯形法 (trap)', value: 'trap' },
+                                            { label: 'Gear 法', value: 'gear' }
                                         ]" @update:model-value="method = $event" />
-                                        <span class="field-description">Integration method: trap (faster) or gear (more
-                                            stable for stiff systems)</span>
+                                        <span class="field-description">积分方法：trap 更快，gear 对刚性系统更稳定</span>
                                     </div>
 
                                     <div class="form-row">
@@ -404,16 +390,14 @@
                                             <label for="gmin">GMIN</label>
                                             <input type="number" id="gmin" v-model="gmin" step="1e-12"
                                                 placeholder="1e-12" />
-                                            <span class="field-description">Minimum conductance added to each branch for
-                                                convergence</span>
+                                            <span class="field-description">为帮助收敛，给每个支路添加的最小电导</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="gminsteps">GMINSTEPS</label>
                                             <input type="number" id="gminsteps" v-model="gminsteps" step="1"
                                                 placeholder="0" />
-                                            <span class="field-description">Number of Gmin-stepping algorithm
-                                                steps</span>
+                                            <span class="field-description">Gmin 步进算法步数</span>
                                         </div>
 
                                     </div>
@@ -423,19 +407,18 @@
                                         <label for="sourcesteps">SOURCESTEPS</label>
                                         <input type="number" id="sourcesteps" v-model="sourcesteps" step="1"
                                             placeholder="0" />
-                                        <span class="field-description">Number of Source-stepping algorithm
-                                            steps</span>
+                                        <span class="field-description">源步进算法步数</span>
                                     </div>
                                 </div>
                             </div>
 
                             <div class="settings-section">
                                 <div class="section-header">
-                                    <h3>Temperature</h3>
+                                    <h3>温度</h3>
                                 </div>
 
                                 <p class="section-description">
-                                    Set the operating and nominal temperatures for the simulation.
+                                    设置仿真的工作温度和标称温度。
                                 </p>
 
                                 <div class="settings-form">
@@ -443,15 +426,13 @@
                                         <div class="form-group">
                                             <label for="temp">TEMP (°C)</label>
                                             <input type="number" id="temp" v-model="temp" step="1" placeholder="27" />
-                                            <span class="field-description">Operating temperature of the circuit in
-                                                Celsius</span>
+                                            <span class="field-description">电路工作温度，单位摄氏度</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="tnom">TNOM (°C)</label>
                                             <input type="number" id="tnom" v-model="tnom" step="1" placeholder="27" />
-                                            <span class="field-description">Nominal temperature for model parameters
-                                                measurement</span>
+                                            <span class="field-description">模型参数测量使用的标称温度</span>
                                         </div>
                                     </div>
                                 </div>
@@ -459,11 +440,11 @@
 
                             <div class="settings-section">
                                 <div class="section-header">
-                                    <h3>Stability (Shunts)</h3>
+                                    <h3>稳定性（并联元件）</h3>
                                 </div>
 
                                 <p class="section-description">
-                                    Add shunt elements to improve simulation stability and convergence.
+                                    添加并联元件以提升仿真稳定性和收敛性。
                                 </p>
 
                                 <div class="settings-form">
@@ -472,16 +453,14 @@
                                             <label for="rshunt">RSHUNT (Ω)</label>
                                             <UnitInput id="rshunt" variant="resistance" v-model="rshunt"
                                                 placeholder="∞" />
-                                            <span class="field-description">Resistance from each node to ground (helps
-                                                with floating nodes)</span>
+                                            <span class="field-description">每个节点到地的电阻，有助于处理悬空节点</span>
                                         </div>
 
                                         <div class="form-group">
                                             <label for="cshunt">CSHUNT (F)</label>
                                             <UnitInput id="cshunt" variant="capacitance" v-model="cshunt"
                                                 placeholder="0" />
-                                            <span class="field-description">Capacitance from each node to ground (helps
-                                                with sharp edges)</span>
+                                            <span class="field-description">每个节点到地的电容，有助于处理尖锐边沿</span>
                                         </div>
                                     </div>
                                 </div>
@@ -492,12 +471,12 @@
                     <StepPanel :value="3">
                         <div class="settings-content">
                             <div class="results-header">
-                                <h3>Simulation Results</h3>
+                                <h3>仿真结果</h3>
                                 <IconButton :size="18" icon="ExternalLink" variant="ghost" @click="openGraphInNewWindow"
-                                    title="Open in new window" />
+                                    title="在新窗口打开" />
                             </div>
 
-                            <TypingDots v-if="isRunning" status="Running simulation..." />
+                            <TypingDots v-if="isRunning" status="正在运行仿真..." />
 
                             <div v-else-if="simulationResult" class="results-content">
                                 <div style="height: 400px;">
@@ -510,11 +489,11 @@
                                 </div>
 
                                 <div v-if="simulationResult.component_map.length > 0" class="component-map-section">
-                                    <h4>Component Mapping</h4>
+                                    <h4>器件映射</h4>
                                     <div class="component-map-table">
                                         <div class="component-map-header">
-                                            <span>Schematic Component</span>
-                                            <span>SPICE Model</span>
+                                            <span>原理图器件</span>
+                                            <span>SPICE 模型</span>
                                         </div>
                                         <div v-for="(item, index) in simulationResult.component_map" :key="index"
                                             class="component-map-row">
@@ -526,7 +505,7 @@
                             </div>
 
                             <div v-else class="no-results">
-                                <p>No simulation results yet. Click "Run Simulation" to start.</p>
+                                <p>暂无仿真结果。点击“运行仿真”开始。</p>
                             </div>
                         </div>
                     </StepPanel>
@@ -634,10 +613,10 @@ watchEffect(() => {
 })
 
 const steps = [
-    { id: 'sources', label: 'Input Sources' },
-    { id: 'outputs', label: 'Output Signals' },
-    { id: 'settings', label: 'Simulation Settings' },
-    { id: 'results', label: 'Results' }
+    { id: 'sources', label: '输入源' },
+    { id: 'outputs', label: '输出信号' },
+    { id: 'settings', label: '仿真设置' },
+    { id: 'results', label: '结果' }
 ];
 
 const openSettings = () => {
@@ -694,7 +673,7 @@ const stopSimulation = () => {
 
 const openGraphInNewWindow = async () => {
     if (!simulationResult.value) {
-        showToastMessage('No simulation data to display', 'error');
+        showToastMessage('没有可显示的仿真数据', 'error');
         return;
     }
 
@@ -844,7 +823,7 @@ const runSimulation = async () => {
             const source = input_signals.find(is => is.signal_name === dcNetName.value)
 
             if (!source || !dcNetName.value)
-                throw new Error('Source net unknown');
+                throw new Error('源网络未知');
 
             body = {
                 ...body,

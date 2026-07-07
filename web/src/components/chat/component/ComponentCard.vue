@@ -9,17 +9,17 @@
         <h4>{{ component.name }}</h4>
         <div class="header-actions">
           <div v-if="component.datasheet" class="datasheet-link">
-            <a :href="component.datasheet" target="_blank" rel="noopener">datasheet</a>
+            <a :href="component.datasheet" target="_blank" rel="noopener">数据手册</a>
           </div>
           <IconButton @click="onClick" variant="ghost" class="place-button" icon="Replace">
-            Place</IconButton>
+            放置</IconButton>
         </div>
       </div>
 
-      <p><strong>Footprint:</strong> {{ component.footprintName ?? 'Unknown' }}</p>
-      <p><strong>Brand:</strong> {{ component.manufacturer }}</p>
-      <p><strong>Price:</strong> {{ component.price }} $</p>
-      <p><strong>Desc:</strong> {{ component.description }}</p>
+      <p><strong>封装：</strong> {{ component.footprintName ?? '未知' }}</p>
+      <p><strong>品牌：</strong> {{ component.manufacturer }}</p>
+      <p><strong>价格：</strong> {{ component.price }} $</p>
+      <p><strong>描述：</strong> {{ component.description }}</p>
     </div>
   </div>
 </template>
@@ -52,7 +52,7 @@ const onClick = async () => {
   try {
     await placeComponent(props.component.part_uuid);
   } catch (error) {
-    showToastMessage('Error place component: ' + (error as Error).message, 'error');
+    showToastMessage('放置器件失败：' + (error as Error).message, 'error');
   }
 }
 </script>

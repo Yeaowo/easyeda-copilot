@@ -1,3 +1,12 @@
 {
+	"EasyEda Copilot": "EasyEDA Copilot 中文版",
+	"AI-powered assistant for EasyEDA & JLCEDA — generate schematics from natural language, export BOMs (GOST), browse LCSC components, and get interactive circuit design help.": "EasyEDA / 嘉立创 EDA 的 AI 辅助设计插件：可用自然语言生成原理图、导出 BOM、检索立创商城器件，并提供交互式电路设计帮助。",
+	"Copilot": "AI 助手",
+	"Interface": "对话界面",
+	"Reused blocks": "复用模块",
+	"Export": "导出",
+	"Export asm circuit": "导出装配电路",
+	"Import": "导入",
+	"Import asm circuit": "导入装配电路",
 	"About...": "关于..."
 }

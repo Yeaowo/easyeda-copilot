@@ -17,7 +17,7 @@
             <embed :src="url" type="application/pdf" width="350px" height="350px" />
         </div>
 
-        <div v-else class="no-url">Файл не найден</div>
+        <div v-else class="no-url">未找到文件</div>
     </div>
 </template>
 
@@ -75,7 +75,7 @@ async function loadPdf() {
 
         blob = await resp.blob();
     } catch (e) {
-        error.value = 'Failed to upload file.'
+        error.value = '加载文件失败。'
         finalSrc.value = '';
         return;
     }
@@ -95,7 +95,7 @@ async function loadPdf() {
     }
 
     if (!isPdf) {
-        error.value = 'The downloaded file is not a PDF or is corrupted.'
+        error.value = '下载的文件不是 PDF，或文件已损坏。'
         finalSrc.value = ''
         return
     }

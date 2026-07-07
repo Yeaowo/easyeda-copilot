@@ -24,7 +24,7 @@ const iconName = computed(() =>
 );
 
 const ariaLabel = computed(() =>
-    props.type === 'warn' ? 'Предупреждение' : 'Ошибка'
+    props.type === 'warn' ? '警告' : '错误'
 );
 </script>
 

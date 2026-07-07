@@ -85,9 +85,9 @@ export default function useChat() {
         icon: string;
         attachId: 'Selected circuit' | 'Block diagram';
     }[]>([
-        { value: false, showIfValue: false, label: 'Upload selected', icon: 'BoxSelect', attachId: 'Selected circuit' },
-        { value: true, showIfValue: false, label: 'Upload all', icon: 'BoxSelect', attachId: 'Selected circuit' },
-        { value: undefined, showIfValue: true, label: 'Block diagram', icon: 'Cuboid', attachId: 'Block diagram' },
+        { value: false, showIfValue: false, label: '上传选中电路', icon: 'BoxSelect', attachId: 'Selected circuit' },
+        { value: true, showIfValue: false, label: '上传全部电路', icon: 'BoxSelect', attachId: 'Selected circuit' },
+        { value: undefined, showIfValue: true, label: '方框图', icon: 'Cuboid', attachId: 'Block diagram' },
     ]);
 
     function onInlineButtons(data: { idx: number; buttons: InlineButton[] }) {
@@ -104,42 +104,42 @@ export default function useChat() {
 
             if (!opt.value) continue;
 
-            if (opt.label === 'Upload selected' && isEasyEda()) {
+            if (opt.attachId === 'Selected circuit' && opt.value === false && isEasyEda()) {
                 try {
                     const primitiveIds = await eda.sch_SelectControl.getAllSelectedPrimitives_PrimitiveId().catch(() => []);
                     if (primitiveIds.length) {
-                        progressStatus.value = 'Upload selected...';
+                        progressStatus.value = '正在上传选中电路...';
                         userOptions[opt.attachId] = await getSchematic(primitiveIds);
                     }
                 } catch (e: unknown) {
-                    const eMes = e instanceof Error ? e.message : 'Error';
-                    console.warn('Failed to load selected circuit', e);
-                    showToastMessage('Failed to load selected circuit: ' + eMes, 'error');
+                    const eMes = e instanceof Error ? e.message : '错误';
+                    console.warn('加载选中电路失败', e);
+                    showToastMessage('加载选中电路失败：' + eMes, 'error');
                 }
             }
-            else if (opt.label === 'Upload all' && isEasyEda()) {
+            else if (opt.attachId === 'Selected circuit' && opt.value === true && isEasyEda()) {
                 try {
                     const primitiveIds = await getAllPrimitiveId();
                     if (primitiveIds.length) {
-                        progressStatus.value = 'Upload all...';
+                        progressStatus.value = '正在上传全部电路...';
                         userOptions[opt.attachId] = await getSchematic(primitiveIds);
                     }
                 } catch (e: unknown) {
-                    const eMes = e instanceof Error ? e.message : 'Error';
-                    console.warn('Failed to load all circuit', e);
-                    showToastMessage('Failed to load all circuit: ' + eMes, 'error');
+                    const eMes = e instanceof Error ? e.message : '错误';
+                    console.warn('加载全部电路失败', e);
+                    showToastMessage('加载全部电路失败：' + eMes, 'error');
                 }
             }
             else if (opt.attachId === 'Block diagram' && opt.value && typeof opt.value === 'object') {
                 const blocks = transformFlowToBlocks(opt.value as FlowExportObject);
                 if (blocks.length) {
-                    progressStatus.value = 'Upload block diagram...';
+                    progressStatus.value = '正在上传方框图...';
                     userOptions[opt.attachId] = blocks;
                 }
             }
             else {
                 // userOptions[opt.id] = opt.value;
-                console.warn('Unknown option')
+                console.warn('未知选项')
             }
         }
 
@@ -184,13 +184,13 @@ export default function useChat() {
 
             if (parsedFile) {
                 if (attachedFiles.value.length > 8) {
-                    showToastMessage(`Max 8 files at time`, 'error');
+                    showToastMessage('一次最多上传 8 个文件', 'error');
                     break
                 }
 
                 attachedFiles.value.push(parsedFile);
             } else {
-                showToastMessage(`File "${file.name}" not supported`, 'warn');
+                showToastMessage(`不支持文件 "${file.name}"`, 'warn');
             }
         }
     }
@@ -222,7 +222,7 @@ export default function useChat() {
                 return;
             }
 
-            const err = response?.error ?? 'Failed to get response from chat API.';
+            const err = response?.error ?? '未能从聊天 API 获取响应。';
             throw new Error(err);
         }
 
@@ -347,7 +347,7 @@ export default function useChat() {
                             historyStore.addMessageToCurrentChat(data);
                             writeToLastMessage = false;
                         } catch (error) {
-                            showToastMessage('Fail process message ai', 'error')
+                            showToastMessage('处理 AI 消息失败', 'error')
                         }
 
                         break;
@@ -471,7 +471,7 @@ export default function useChat() {
 
         errorMessage.value = '';
         isLoading.value = true;
-        progressStatus.value = 'Load...';
+        progressStatus.value = '正在加载...';
 
         const controller = new AbortController();
         currentController.value = controller;
@@ -501,11 +501,11 @@ export default function useChat() {
             };
 
             if (!body.llmSettings.provider) {
-                throw new Error('API Provider is not set. Please set it in Settings.');
+                throw new Error('未设置 API 提供方。请在设置中配置。');
             }
 
             newMessage.value = '';
-            progressStatus.value = 'Sending...';
+            progressStatus.value = '正在发送...';
 
             let eventid;
             let streamid;

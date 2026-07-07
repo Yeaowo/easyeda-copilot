@@ -4,39 +4,39 @@ import { z } from "zod";
 // Recalculation formula for a specific component
 export const ComponentRecalcSchema = () => z.object({
     formula: z.string()
-        .describe(`Recalculation formula expression example: "PARAM_xxx / 2", "PARAM_xxx_min / 2", "PARAM_xxx_max / 2", "R2 / 2", "C2 / 2", allow only: PARAM_xxx and R?
-IMPORTANT! If you use R?, C?, etc., their value will be the number in their value. For example:
+        .describe(`重计算公式表达式示例："PARAM_xxx / 2"、"PARAM_xxx_min / 2"、"PARAM_xxx_max / 2"、"R2 / 2"、"C2 / 2"。仅允许使用 PARAM_xxx 和 R?。
+重要：如果使用 R?、C? 等，它们的值会取自器件 value 中的数字。例如：
 R1.value = 100kOhm -> R1 = 100
 C1.value = 47uF -> C1 = 47`),
-    unit: z.string().describe('Unit of measurement example: kOm, uF'),
-    lcsc_query_template: z.string().describe('LCSC catalog search query template example: "resistor {value} smd 0603", "capacitor {value} smd 0805"; value is the result of calculating the formula + unit')
-}).describe('Component recalculation parameters');
+    unit: z.string().describe('计量单位，例如：kOm、uF'),
+    lcsc_query_template: z.string().describe('LCSC 目录搜索查询模板，例如："resistor {value} smd 0603"、"capacitor {value} smd 0805"；value 是公式计算结果加单位')
+}).describe('器件重计算参数');
 
 export const RecalParameters = () => z.record(z.string(), z.object({
-    min: (z.number().nullable()).describe('Minimum parameter value'),
-    nominal: z.number().describe('Nominal parameter value'),
-    max: (z.number().nullable()).describe('Maximum parameter value'),
-    allow_recalc: z.boolean().describe('Whether recalculation is allowed for this parameter')
-}).describe('Parameter bounds and recalculation flag')).describe('Parameters map with min, nominal and max values')
+    min: (z.number().nullable()).describe('参数最小值'),
+    nominal: z.number().describe('参数标称值'),
+    max: (z.number().nullable()).describe('参数最大值'),
+    allow_recalc: z.boolean().describe('是否允许对此参数进行重计算')
+}).describe('参数范围和重计算标记')).describe('包含最小值、标称值和最大值的参数映射')
 
 // Global parameters and constraints
 export const RecalculationMetaSchema = () => z.object({
-    parameters: RecalParameters().describe('Recalculation parameters'),
-    // constraints: z.array(z.string().describe('example: "PARAM_xxx_min > 2", "PARAM_xxx_max < 2"')).describe('Constraint expressions'),
+    parameters: RecalParameters().describe('重计算参数'),
+    // constraints: z.array(z.string().describe('示例："PARAM_xxx_min > 2"、"PARAM_xxx_max < 2"')).describe('约束表达式'),
     ports: z.array(z.object({
-        port_number: z.string().describe('Port identifier example: "EN", "VCC", "VOUT"'),
-        description: z.string().describe('Port description'),
-        related_parameter: (z.string().nullable()).describe('Associated parameter name')
-    }).describe('Port information')).describe('Circuit ports with descriptions')
-}).describe('Recalculation metadata including parameters, constraints and ports');
+        port_number: z.string().describe('端口标识，例如："EN"、"VCC"、"VOUT"'),
+        description: z.string().describe('端口描述'),
+        related_parameter: (z.string().nullable()).describe('关联的参数名称')
+    }).describe('端口信息')).describe('带描述的电路端口')
+}).describe('包含参数、约束和端口的重计算元数据');
 
 // Updated assembly schema
 export const CircuitAssemblyStructWithRecalc = () => CircuitAssemblyStruct().omit({ metadata: true }).extend({
-    recalculation_meta: RecalculationMetaSchema().describe('Recalculation metadata'),
+    recalculation_meta: RecalculationMetaSchema().describe('重计算元数据'),
     components: z.array(ComponentAsmSchema().extend({
-        recalc: ComponentRecalcSchema().optional().describe('Optional component recalculation')
-    })).describe('Circuit components with recalculation parameters')
-}).describe('Circuit assembly structure with recalculation support');
+        recalc: ComponentRecalcSchema().optional().describe('可选的器件重计算设置')
+    })).describe('包含重计算参数的电路器件')
+}).describe('支持重计算的电路装配结构');
 
 export const ReusedCategory = () => z.enum([
     "power-management",      // DC-DC, LDO, зарядка, секвенсоры

@@ -1,9 +1,9 @@
 <template>
     <div class="message-controls">
-        <IconButton v-if="props.show.includes('retry')" @click="emit('retry')" icon="RotateCw" title="Retry message" />
-        <IconButton v-if="props.show.includes('copy')" @click="emit('copy')" icon="Copy" title="Copy message" />
-        <IconButton v-if="props.show.includes('edit')" @click="emit('edit')" icon="Pencil" title="Edit message" />
-        <IconButton v-if="props.show.includes('delete')" @click="emit('delete')" icon="Trash" title="Delete message" />
+        <IconButton v-if="props.show.includes('retry')" @click="emit('retry')" icon="RotateCw" title="重试消息" />
+        <IconButton v-if="props.show.includes('copy')" @click="emit('copy')" icon="Copy" title="复制消息" />
+        <IconButton v-if="props.show.includes('edit')" @click="emit('edit')" icon="Pencil" title="编辑消息" />
+        <IconButton v-if="props.show.includes('delete')" @click="emit('delete')" icon="Trash" title="删除消息" />
     </div>
 </template>
 

@@ -30,7 +30,7 @@ async function saveCheckpoint(minor: boolean) {
     try {
         const content = await eda.sys_FileManager.getDocumentSource();
         if (!content) {
-            eda.sys_Message.showToastMessage('Failed insert checkpoint to db: not found content', ESYS_ToastMessageType.WARNING);
+            eda.sys_Message.showToastMessage('创建检查点失败：未找到文档内容', ESYS_ToastMessageType.WARNING);
             return null;
         }
 
@@ -53,13 +53,13 @@ async function saveCheckpoint(minor: boolean) {
             }
 
             await db.checkpoints.insert(checkpoint);
-            eda.sys_Message.showToastMessage('Create checkpoint', ESYS_ToastMessageType.SUCCESS);
+            eda.sys_Message.showToastMessage('已创建检查点', ESYS_ToastMessageType.SUCCESS);
         }
 
         lastCheckpoint = checkpoint;
         return checkpoint._id;
     } catch (error) {
-        eda.sys_Message.showToastMessage('Failed to save checkpoint: ' + (error as Error).message, ESYS_ToastMessageType.ERROR);
+        eda.sys_Message.showToastMessage('保存检查点失败：' + (error as Error).message, ESYS_ToastMessageType.ERROR);
         return null;
     }
 }
@@ -82,17 +82,17 @@ async function restoreCheckpoint(id?: string, allAgree = false) {
     }
 
     if (!checkpoint) {
-        eda.sys_Message.showToastMessage('Not found checkpoint to restore', ESYS_ToastMessageType.INFO);
+        eda.sys_Message.showToastMessage('未找到可恢复的检查点', ESYS_ToastMessageType.INFO);
         return false;
     }
 
     if (checkpoint.pageId && checkpoint.pageId !== await getCurrentPageId()) {
-        eda.sys_Message.showToastMessage('This checkpoint was not created for this page.', ESYS_ToastMessageType.ERROR);
+        eda.sys_Message.showToastMessage('此检查点不是为当前页面创建的。', ESYS_ToastMessageType.ERROR);
         return false;
     }
 
     if (!allAgree)
-        if (!await confirmationMessage('Are you sure you want to restore this checkpoint? Current changes may be lost.', 'Restore'))
+        if (!await confirmationMessage('确定要恢复这个检查点吗？当前更改可能会丢失。', '恢复'))
             return false;
 
     if (checkpoint === lastCheckpoint) {
@@ -101,10 +101,10 @@ async function restoreCheckpoint(id?: string, allAgree = false) {
 
     try {
         const success = await eda.sys_FileManager.setDocumentSource(checkpoint.content);
-        eda.sys_Message.showToastMessage(success ? 'Loaded checkpoint' : 'Fail load checkpoint', success ? ESYS_ToastMessageType.SUCCESS : ESYS_ToastMessageType.ERROR);
+        eda.sys_Message.showToastMessage(success ? '已加载检查点' : '加载检查点失败', success ? ESYS_ToastMessageType.SUCCESS : ESYS_ToastMessageType.ERROR);
         return success;
     } catch (error) {
-        eda.sys_Message.showToastMessage('Failed to restore checkpoint: ' + (error as Error).message, ESYS_ToastMessageType.ERROR);
+        eda.sys_Message.showToastMessage('恢复检查点失败：' + (error as Error).message, ESYS_ToastMessageType.ERROR);
         return false;
     }
 }

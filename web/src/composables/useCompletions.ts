@@ -33,14 +33,14 @@ export function useCompletions() {
         if (isLoading.value) return;
 
         isLoading.value = true;
-        progressStatus.value = 'Loading circuit...';
+        progressStatus.value = '正在加载电路...';
         currentAbortController.value = new AbortController();
         errorMessage.value = '';
 
         try {
             const circuit: ExplainCircuit = await getSchematic(await getAllPrimitiveId());
 
-            progressStatus.value = 'Generating suggestions...';
+            progressStatus.value = '正在生成建议...';
 
             const result = await fetchWithTask({
                 url: '/v1/completions/list',
@@ -54,7 +54,7 @@ export function useCompletions() {
 
             if (result?.actions && Array.isArray(result.actions)) {
                 suggestions.value = result.actions.map((action: any) => ({
-                    title: action.title || action.name || 'Action',
+                    title: action.title || action.name || '操作',
                     description: action.description || '',
                     action: action.action || JSON.stringify(action),
                 }));
@@ -75,7 +75,7 @@ export function useCompletions() {
         if (!canApply.value) return;
 
         isLoading.value = true;
-        progressStatus.value = 'Processing action...';
+        progressStatus.value = '正在处理操作...';
         currentAbortController.value = new AbortController();
         errorMessage.value = '';
 
@@ -92,7 +92,7 @@ export function useCompletions() {
                     suggestions.value[selectedSuggestion.value].title;
             }
 
-            progressStatus.value = 'Sending request to server...';
+            progressStatus.value = '正在向服务器发送请求...';
 
             const result = await fetchWithTask({
                 url: '/v1/completions/make',

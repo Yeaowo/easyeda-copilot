@@ -71,7 +71,7 @@ function markMcpDisconnected(reason: string) {
     clearConnectTimeout();
     stopHeartbeat();
     closeMcpSocket(reason);
-    eda.sys_Log.add(`MCP disconnected: ${reason}`, ESYS_LogType.WARNING);
+    eda.sys_Log.add(`MCP 已断开：${reason}`, ESYS_LogType.WARNING);
 }
 
 function sendHeartbeatPing() {
@@ -82,12 +82,12 @@ function sendHeartbeatPing() {
     try {
         send('ping', { ts: Date.now() });
     } catch (error) {
-        markMcpDisconnected(`heartbeat send failed: ${(error as Error).message}`);
+        markMcpDisconnected(`心跳发送失败：${(error as Error).message}`);
         return;
     }
 
     state.heartbeatTimeout = setTimeout(() => {
-        markMcpDisconnected('heartbeat timeout');
+        markMcpDisconnected('心跳超时');
     }, MCP_HEARTBEAT_TIMEOUT_MS);
 }
 
@@ -99,7 +99,7 @@ function startHeartbeat() {
 
 async function handleMessage(message: McpMessage) {
     if (message.event === 'connected') {
-        eda.sys_Log.add('MCP WebSocket connected', ESYS_LogType.INFO);
+        eda.sys_Log.add('MCP WebSocket 已连接', ESYS_LogType.INFO);
         return;
     }
 
@@ -133,7 +133,7 @@ async function handleMessage(message: McpMessage) {
 
         if (message.event === 'get-current-project-info') {
             const projectInfo = await eda.dmt_Project.getCurrentProjectInfo();
-            if (!projectInfo) throw new Error('Current project info not found');
+            if (!projectInfo) throw new Error('未找到当前项目信息');
 
             const project_data = [];
 
@@ -184,11 +184,11 @@ async function handleMessage(message: McpMessage) {
         if (message.event === 'open-document') {
             const documentUuid = body.documentUuid;
             if (typeof documentUuid !== 'string' || !documentUuid) {
-                throw new Error('Missing documentUuid');
+                throw new Error('缺少 documentUuid');
             }
 
             const tabId = await eda.dmt_EditorControl.openDocument(documentUuid);
-            if (!tabId) throw new Error(`Failed to open document: ${documentUuid}`);
+            if (!tabId) throw new Error(`打开文档失败：${documentUuid}`);
 
             reply(true, { tabId, documentUuid });
             return;
@@ -197,7 +197,7 @@ async function handleMessage(message: McpMessage) {
         if (message.event === 'create-schematic') {
             const boardName = typeof body.boardName === 'string' ? body.boardName : undefined;
             const schematicFirstPageUuid = await eda.dmt_Schematic.createSchematic(boardName);
-            if (!schematicFirstPageUuid) throw new Error('Failed to create schematic');
+            if (!schematicFirstPageUuid) throw new Error('创建原理图失败');
 
             reply(true, { schematicFirstPageUuid });
             return;
@@ -206,11 +206,11 @@ async function handleMessage(message: McpMessage) {
         if (message.event === 'create-schematic-page') {
             const schematicUuid = body.schematicUuid;
             if (typeof schematicUuid !== 'string' || !schematicUuid) {
-                throw new Error('Missing schematicUuid');
+                throw new Error('缺少 schematicUuid');
             }
 
             const schematicPageUuid = await eda.dmt_Schematic.createSchematicPage(schematicUuid);
-            if (!schematicPageUuid) throw new Error(`Failed to create schematic page for schematic: ${schematicUuid}`);
+            if (!schematicPageUuid) throw new Error(`为原理图创建页面失败：${schematicUuid}`);
 
             reply(true, { schematicUuid, schematicPageUuid });
             return;
@@ -220,10 +220,10 @@ async function handleMessage(message: McpMessage) {
             const schematicUuid = body.schematicUuid;
             const schematicName = body.schematicName;
             if (typeof schematicUuid !== 'string' || !schematicUuid) {
-                throw new Error('Missing schematicUuid');
+                throw new Error('缺少 schematicUuid');
             }
             if (typeof schematicName !== 'string' || !schematicName) {
-                throw new Error('Missing schematicName');
+                throw new Error('缺少 schematicName');
             }
 
             const success = await eda.dmt_Schematic.modifySchematicName(schematicUuid, schematicName);
@@ -235,10 +235,10 @@ async function handleMessage(message: McpMessage) {
             const schematicPageUuid = body.schematicPageUuid;
             const schematicPageName = body.schematicPageName;
             if (typeof schematicPageUuid !== 'string' || !schematicPageUuid) {
-                throw new Error('Missing schematicPageUuid');
+                throw new Error('缺少 schematicPageUuid');
             }
             if (typeof schematicPageName !== 'string' || !schematicPageName) {
-                throw new Error('Missing schematicPageName');
+                throw new Error('缺少 schematicPageName');
             }
 
             const success = await eda.dmt_Schematic.modifySchematicPageName(schematicPageUuid, schematicPageName);
@@ -248,7 +248,7 @@ async function handleMessage(message: McpMessage) {
 
         if (message.event === 'assemble-circuit') {
             const circuit = body.circuit;
-            if (!circuit) throw new Error('Missing circuit in assemble-circuit body');
+            if (!circuit) throw new Error('assemble-circuit 请求体中缺少 circuit');
 
             await checkpointer.save(false);
             await assembleCircuit(circuit as Parameters<typeof assembleCircuit>[0]);
@@ -269,7 +269,7 @@ async function handleMessage(message: McpMessage) {
 
         if (message.event === 'checkpoint-read') {
             const checkpoint = await checkpointer.read(String(body.checkpointId));
-            if (!checkpoint) throw new Error('Checkpoint not found');
+            if (!checkpoint) throw new Error('未找到检查点');
             reply(true, { ...checkpoint, content: 'too big' });
             return;
         }
@@ -280,9 +280,9 @@ async function handleMessage(message: McpMessage) {
             return;
         }
 
-        throw new Error(`Unknown MCP event: ${message.event}`);
+        throw new Error(`未知 MCP 事件：${message.event}`);
     } catch (error) {
-        eda.sys_Log.add(`MCP event error: ${message.event}: ${(error as Error).message}`, ESYS_LogType.ERROR);
+        eda.sys_Log.add(`MCP 事件错误：${message.event}: ${(error as Error).message}`, ESYS_LogType.ERROR);
         reply(false, undefined, error);
     }
 }
@@ -307,16 +307,16 @@ function tryConnectMcp(showErrors = false) {
     }
 
     state.isConnecting = true;
-    closeMcpSocket('Reconnect by EasyEDA Copilot');
+    closeMcpSocket('由 EasyEDA Copilot 重新连接');
 
     state.connectTimeout = setTimeout(() => {
         state.isConnecting = false;
         clearConnectTimeout();
-        closeMcpSocket('MCP connect timeout');
+        closeMcpSocket('MCP 连接超时');
 
         if (showErrors) {
-            eda.sys_Log.add('Fail connect MCP WebSocket', ESYS_LogType.ERROR);
-            eda.sys_Message.showToastMessage('MCP server not found', ESYS_ToastMessageType.WARNING);
+            eda.sys_Log.add('MCP WebSocket 连接失败', ESYS_LogType.ERROR);
+            eda.sys_Message.showToastMessage('未找到 MCP 服务', ESYS_ToastMessageType.WARNING);
         }
     }, MCP_CONNECT_TIMEOUT_MS);
 
@@ -328,7 +328,7 @@ function tryConnectMcp(showErrors = false) {
                 const data = typeof event.data === 'string' ? event.data : String(event.data);
                 await handleMessage(JSON.parse(data) as McpMessage);
             } catch (error) {
-                eda.sys_Log.add(`MCP message error: ${(error as Error).message}`, ESYS_LogType.ERROR);
+                eda.sys_Log.add(`MCP 消息错误：${(error as Error).message}`, ESYS_LogType.ERROR);
             }
         },
         () => {
@@ -336,15 +336,15 @@ function tryConnectMcp(showErrors = false) {
             state.isConnecting = false;
             clearConnectTimeout();
             startHeartbeat();
-            eda.sys_Log.add(`MCP WebSocket opened: ${MCP_WS_URL}`, ESYS_LogType.INFO);
-            eda.sys_Message.showToastMessage('MCP connected', ESYS_ToastMessageType.SUCCESS);
+            eda.sys_Log.add(`MCP WebSocket 已打开：${MCP_WS_URL}`, ESYS_LogType.INFO);
+            eda.sys_Message.showToastMessage('MCP 已连接', ESYS_ToastMessageType.SUCCESS);
         }
     );
 }
 
 export function startMcpScan(showErrors = false, respectUserPause = false) {
     if (respectUserPause && state.isUserPaused) {
-        eda.sys_Log.add('MCP scan is paused by user', ESYS_LogType.INFO);
+        eda.sys_Log.add('MCP 扫描已由用户暂停', ESYS_LogType.INFO);
         return;
     }
 
@@ -358,7 +358,7 @@ export function startMcpScan(showErrors = false, respectUserPause = false) {
     state.isScanEnabled = true;
     tryConnectMcp(showErrors);
     state.scanTimer = setInterval(() => tryConnectMcp(false), MCP_SCAN_INTERVAL_MS);
-    eda.sys_Log.add('MCP scan started', ESYS_LogType.INFO);
+    eda.sys_Log.add('MCP 扫描已启动', ESYS_LogType.INFO);
 }
 
 export function startMcpScanOnStartup() {
@@ -384,13 +384,13 @@ export function stopMcpScan(showToast = true) {
         state.scanTimer = undefined;
     }
 
-    closeMcpSocket('MCP scan stopped by EasyEDA Copilot');
+    closeMcpSocket('EasyEDA Copilot 已停止 MCP 扫描');
     state.isRegistered = false;
 
     if (showToast) {
-        eda.sys_Message.showToastMessage('MCP scan stopped', ESYS_ToastMessageType.SUCCESS);
+        eda.sys_Message.showToastMessage('MCP 扫描已停止', ESYS_ToastMessageType.SUCCESS);
     }
-    eda.sys_Log.add('MCP scan stopped', ESYS_LogType.INFO);
+    eda.sys_Log.add('MCP 扫描已停止', ESYS_LogType.INFO);
 }
 
 export function toggleMcpScan() {
@@ -400,5 +400,5 @@ export function toggleMcpScan() {
     }
 
     startMcpScan(true);
-    eda.sys_Message.showToastMessage('MCP scan started', ESYS_ToastMessageType.SUCCESS);
+    eda.sys_Message.showToastMessage('MCP 扫描已启动', ESYS_ToastMessageType.SUCCESS);
 }

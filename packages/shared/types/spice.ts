@@ -5,13 +5,13 @@ export const SimComponentSchema = () => BaseComponentSchema().omit({ block_name:
 
 export const InputSignalSchema = () => z.object({
     signal_name: z.string(),
-    name: z.string().describe('must not contain spaces must be short'),
+    name: z.string().describe('名称必须简短且不能包含空格'),
 
     type: z.enum(['DC', 'SIN', 'PULSE', 'SAW', 'RSAW']),
-    value: z.number().describe('half-wave amplitude for AC signals and voltage for DC'),
-    fill: z.number().nullish().describe('fill percentage from 0 to 100 for pulse'),
-    frequency: z.number().nullish().describe('frequency for an alternating signal'),
-    offset: z.number().nullish().describe('offset from zero for ac'),
+    value: z.number().describe('交流信号的半波幅度，或直流信号的电压'),
+    fill: z.number().nullish().describe('脉冲信号占空比，范围 0 到 100'),
+    frequency: z.number().nullish().describe('交流信号频率'),
+    offset: z.number().nullish().describe('交流信号相对零点的偏置'),
 });
 
 export const SimulateOptionsSchema = () => z.object({
@@ -91,7 +91,7 @@ export const AnalysisOptionsSchema = () => z.discriminatedUnion('type', [
 export const CircuitToSimulateSchema = () => z.object({
     components: (z.array(SimComponentSchema())),
     input_signals: (z.array(InputSignalSchema())),
-    output_signals: (z.array(z.string().describe('signal_name'))),
+    output_signals: (z.array(z.string().describe('信号名'))),
 
     analysis_options: (AnalysisOptionsSchema()),
 

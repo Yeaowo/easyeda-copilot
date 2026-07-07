@@ -103,7 +103,7 @@ export function useBlockDiagramEditor() {
         const newNode: BlockNode = {
             id: generateBlockId(),
             position: { x: resolvedPosition.x, y: resolvedPosition.y },
-            data: { label: 'New Block', description: '' },
+            data: { label: '新模块', description: '' },
             sourcePosition: Position.Right,
             targetPosition: Position.Left,
             selectable: true,
@@ -204,28 +204,28 @@ export function useBlockDiagramEditor() {
     const contextMenuItems = computed(() => {
         if (contextMenu.value.type === 'pane') {
             return [
-                { icon: 'Plus', label: 'Add Block Here', click: () => addBlock(getFlowMousePos()) },
+                { icon: 'Plus', label: '在此添加模块', click: () => addBlock(getFlowMousePos()) },
                 { divider: true },
-                { icon: 'ClipboardCopy', label: 'Copy', click: copySelected },
-                { icon: 'ClipboardPaste', label: 'Paste', click: () => pasteAt(getFlowMousePos()) },
+                { icon: 'ClipboardCopy', label: '复制', click: copySelected },
+                { icon: 'ClipboardPaste', label: '粘贴', click: () => pasteAt(getFlowMousePos()) },
                 { divider: true },
-                { icon: 'Scaling', label: 'Fit to View', click: () => fitView({ padding: 0.2 }) },
-                { icon: 'Undo', label: 'Undo', click: undo },
-                { icon: 'Redo', label: 'Redo', click: redo },
+                { icon: 'Scaling', label: '适应视图', click: () => fitView({ padding: 0.2 }) },
+                { icon: 'Undo', label: '撤销', click: undo },
+                { icon: 'Redo', label: '重做', click: redo },
             ]
         }
         if (contextMenu.value.type === 'node') {
             return [
-                { icon: 'Pencil', label: 'Edit Block', click: editSelected },
-                { icon: 'ClipboardCopy', label: 'Copy', click: copySelected },
-                { icon: 'Scissors', label: 'Cut', click: cutSelected },
+                { icon: 'Pencil', label: '编辑模块', click: editSelected },
+                { icon: 'ClipboardCopy', label: '复制', click: copySelected },
+                { icon: 'Scissors', label: '剪切', click: cutSelected },
                 { divider: true },
-                { icon: 'Trash2', label: 'Delete', danger: true, click: deleteSelected },
+                { icon: 'Trash2', label: '删除', danger: true, click: deleteSelected },
             ]
         }
         if (contextMenu.value.type === 'edge') {
             return [
-                { icon: 'Trash2', label: 'Delete Connection', danger: true, click: deleteEdge },
+                { icon: 'Trash2', label: '删除连接', danger: true, click: deleteEdge },
             ]
         }
         return []

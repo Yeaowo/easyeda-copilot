@@ -294,7 +294,7 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
         const chat = getCurrentChat();
         if (!chat) return false;
 
-        if (chat.title === 'New Chat') {
+        if (chat.title === '新对话' || chat.title === 'New Chat') {
             chat.title = generateChatTitle(chat.messages);
         }
 
@@ -310,7 +310,7 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
         const chat = getCurrentChat();
         if (!chat) return false;
 
-        if (chat.title === 'New Chat') {
+        if (chat.title === '新对话' || chat.title === 'New Chat') {
             chat.title = generateChatTitle(chat.messages);
         }
 
@@ -413,16 +413,16 @@ export const useChatHistoryStore = defineStore('chatHistory', () => {
 
     // Generate chat title from messages
     function generateChatTitle(messages: ChatMessage[]): string {
-        if (messages.length === 0) return 'New Chat';
+        if (messages.length === 0) return '新对话';
 
         // Find first human message and extract first words
         const firstHuman = messages.find(m => m.role === 'human');
         if (firstHuman && firstHuman.content) {
             const words = firstHuman.content.split(/\s+/).slice(0, 5).join(' ');
-            return words.length > 30 ? words.slice(0, 30) + '...' : words || 'New Chat';
+            return words.length > 30 ? words.slice(0, 30) + '...' : words || '新对话';
         }
 
-        return 'New Chat';
+        return '新对话';
     }
 
     // Initialize on store creation

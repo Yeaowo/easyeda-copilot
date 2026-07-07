@@ -80,7 +80,7 @@ const itemContextMenuItems = computed<ContextMenuItem[]>(() => [
     ...(props.showDuplicate === false
         ? []
         : [{
-            label: 'Duplicate',
+            label: '复制',
             icon: 'Copy',
             click: () => {
                 if (!openedItemMenuId.value) return;
@@ -88,7 +88,7 @@ const itemContextMenuItems = computed<ContextMenuItem[]>(() => [
             }
         } satisfies ContextMenuItem]),
     {
-        label: 'Rename',
+        label: '重命名',
         icon: 'Pencil',
         click: () => {
             if (!openedItemMenuId.value) return;
@@ -97,7 +97,7 @@ const itemContextMenuItems = computed<ContextMenuItem[]>(() => [
     },
     ...(props.showDuplicate === false ? [] : [{ divider: true } satisfies ContextMenuItem]),
     {
-        label: 'Delete',
+        label: '删除',
         icon: 'Trash2',
         danger: true,
         click: () => {
@@ -112,7 +112,7 @@ const headerContextMenuItems = computed<ContextMenuItem[]>(() => {
 
     return [
         {
-            label: 'Clear all',
+            label: '全部清空',
             icon: 'Trash2',
             danger: true,
             click: () => emit('clearAll')

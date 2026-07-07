@@ -139,7 +139,7 @@ export async function fetchModelsCached(
 
             return normalized;
         } catch (err) {
-            showToastMessage(`Failed to fetch models for ${provider}: ` + (err as Error).message, 'warn');
+            showToastMessage(`获取 ${provider} 模型列表失败：` + (err as Error).message, 'warn');
             throw err;
         } finally {
             pendingRequests.delete(key);

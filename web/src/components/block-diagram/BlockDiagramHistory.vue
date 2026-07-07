@@ -1,5 +1,5 @@
 <template>
-  <HistoryList title="Block Diagram History" :items="diagramItems" empty-message="No saved diagrams yet"
+  <HistoryList title="框图历史" :items="diagramItems" empty-message="暂无已保存框图"
     :show-duplicate="false" @select="loadDiagram" @delete="deleteDiagram" @rename="renameDiagram"
     @clearAll="clearAllHistory" @close="$emit('close')" />
 </template>
@@ -44,7 +44,7 @@ const deleteDiagram = (id: string) => {
 };
 
 const clearAllHistory = () => {
-  if (confirm('Are you sure you want to clear all history? This cannot be undone.')) {
+  if (confirm('确定要清空全部历史吗？此操作不可撤销。')) {
     historyStore.clearHistory();
   }
 };

@@ -24,18 +24,18 @@
     <!-- Empty placeholder shown when there are no chat messages -->
     <div class="messages placeholder" v-else>
       <div v-if="recentChats.length > 0" class="recent-chats">
-        <p class="recent-chats-title">Recent chats:</p>
+        <p class="recent-chats-title">最近对话：</p>
         <div class="recent-chats-list">
           <div v-for="chat in recentChats" :key="chat.id" class="recent-chat-item" @click="switchToChat(chat.id)">
-            <span class="recent-chat-title">{{ chat.title + ': ' + (chat.messages[0]?.content ?? 'Empty') }}</span>
+            <span class="recent-chat-title">{{ chat.title + ': ' + (chat.messages[0]?.content ?? '空') }}</span>
           </div>
         </div>
       </div>
 
       <div class="placeholder-content">
-        <p class="empty-title">No messages</p>
-        <p class="empty-sub">Please enter your message in the box below.</p>
-        <p class="empty-hint">Hint: Enable "Upload selected" to attach the selected schema to the request.</p>
+        <p class="empty-title">暂无消息</p>
+        <p class="empty-sub">在下方输入你的电路问题或设计需求。</p>
+        <p class="empty-hint">提示：开启“上传所选内容”可把当前选中的原理图内容附加到请求中。</p>
       </div>
     </div>
 
@@ -69,7 +69,7 @@
             <span class="attached-file-name">{{ file.name }}</span>
             <span class="attached-file-size">{{ formatFileSize(file.size) }}</span>
             <IconButton icon="X" variant="ghost" class="attached-file-remove" @click="removeAttachedFile(file.id)"
-              title="Remove file" />
+              title="移除文件" />
           </div>
         </div>
 
@@ -79,7 +79,7 @@
           <input ref="fileInput" type="file" multiple :accept="getAcceptString()" @change="handleFileSelect"
             style="display: none;" />
 
-          <AdjTextarea v-model="newMessage" placeholder="Ask about components, specifications, or circuits..."
+          <AdjTextarea v-model="newMessage" placeholder="询问器件、规格书或电路设计..."
             @enter="sendMessageAndScroll" />
 
           <IconButton class="send-btn" @click="isLoading ? cancelRequest() : sendMessageAndScroll()"
@@ -198,20 +198,20 @@ const sendMessageAndScroll = (...args: Parameters<typeof sendMessage>): void => 
 
 function attachBlockDiagram() {
   if (!blockDiagramEditor.value) {
-    showToastMessage("BlockDiagramEditor not found", 'error');
+    showToastMessage("未找到框图编辑器", 'error');
     return;
   }
 
   const data = blockDiagramEditor.value.getData();
   if (!data || !data.nodes.length) {
-    showToastMessage("Block diagram is empty", 'error');
+    showToastMessage("框图为空", 'error');
     return;
   }
 
   const timestamp = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  const defaultName = `Diagram - ${timestamp}`;
+  const defaultName = `框图 - ${timestamp}`;
   blockDiagramHistoryStore.addOrUpdateEntry(defaultName, data);
-  showToastMessage("Diagram saved to history", 'success');
+  showToastMessage("框图已保存到历史记录", 'success');
 
   showEditor.value = false;
   showHistoryPanel.value = false;
@@ -222,13 +222,13 @@ function attachBlockDiagram() {
 
 function loadDiagramFromHistory(data: any) {
   if (!blockDiagramEditor.value) {
-    showToastMessage("BlockDiagramEditor not found", 'error');
+    showToastMessage("未找到框图编辑器", 'error');
     return;
   }
 
   blockDiagramEditor.value.setData(data);
   showHistoryPanel.value = false;
-  showToastMessage("Diagram loaded from history", 'success');
+  showToastMessage("已从历史记录加载框图", 'success');
 }
 
 function toggleHistoryPanel() {
@@ -247,7 +247,7 @@ function scrollToBottom() {
     showScrollButton.value = false;
   }
   else {
-    console.warn("Fail scroll to bottom")
+    console.warn("滚动到底部失败")
   }
 }
 
@@ -306,14 +306,14 @@ function onPaste(event: ClipboardEvent) {
 const attachMenuItems = [
   {
     icon: 'Cuboid',
-    label: 'Draw Block Diagram',
+    label: '绘制框图',
     click: () => {
       showEditor.value = true;
     }
   },
   {
     icon: 'Upload',
-    label: 'Upload File',
+    label: '上传文件',
     click: () => {
       fileInput.value?.click();
     }

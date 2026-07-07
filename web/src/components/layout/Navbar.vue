@@ -3,19 +3,19 @@
     <div class="tabs">
       <IconButton :class="['tab', { active: activeTab === 'chat' }]" @click="store.setActiveTab('chat')"
         icon="MessageSquare">
-        <span>Chat</span>
+        <span>对话</span>
       </IconButton>
       <IconButton :class="['tab', { active: activeTab === 'completions' }]" @click="store.setActiveTab('completions')"
         icon="CircleCheckBig">
-        <span>Completions</span>
+        <span>补全</span>
       </IconButton>
       <IconButton :class="['tab', { active: activeTab === 'simulate' }]" @click="store.setActiveTab('simulate')"
         icon="Play">
-        <span>Simulate</span>
+        <span>仿真</span>
       </IconButton>
       <IconButton :class="['tab', { active: activeTab === 'settings' }]" @click="store.setActiveTab('settings')"
         icon="Settings">
-        <span>Settings</span>
+        <span>设置</span>
       </IconButton>
     </div>
 

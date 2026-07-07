@@ -1,11 +1,11 @@
 <template>
     <div class="chat-controls-wrapper">
-        <IconButton :disabled="newChatDisabled" @click="createNewChat" title="New chat" icon="Plus" />
-        <IconButton @click="toggleChatHistory" title="Chat history" icon="History" />
+        <IconButton :disabled="newChatDisabled" @click="createNewChat" title="新建对话" icon="Plus" />
+        <IconButton @click="toggleChatHistory" title="对话历史" icon="History" />
 
         <!-- Chat history panel -->
         <div v-if="showChatHistory" class="chat-history-panel">
-            <HistoryList title="Sessions" :items="historyItems" empty-message="No sessions yet"
+            <HistoryList title="会话" :items="historyItems" empty-message="暂无会话"
                 :active-item-id="historyStore.currentChatId" @select="switchToChat" @delete="deleteChat"
                 @rename="renameChat" @duplicate="duplicateChat" @clearAll="clearAllChats" :show-duplicate="true"
                 @close="showChatHistory = false" />
@@ -72,7 +72,7 @@ async function deleteChat(chatId: string) {
 async function clearAllChats() {
     if (props.isLoading) return;
 
-    if (confirm('Are you sure you want to delete all chats?')) {
+    if (confirm('确定要删除全部对话吗？')) {
         try {
             await historyStore.clearAllChats();
         } catch (e) {

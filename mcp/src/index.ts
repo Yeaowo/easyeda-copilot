@@ -47,7 +47,7 @@ function handleWsMessage(message: WsMessage) {
     pendingRequests.delete(id);
 
     if (parsedBody.ok === false) {
-        pending.reject(new Error(parsedBody.error || `EasyEDA event failed: ${message.event}`));
+        pending.reject(new Error(parsedBody.error || `EasyEDA 事件执行失败：${message.event}`));
         return;
     }
 
@@ -60,24 +60,24 @@ function sendWs(socket: WebSocket, message: WsMessage) {
 
 async function requestEasyEda(event: string, body: Record<string, unknown> = {}, timeoutMs = 120000) {
     if (!wsServerReady) {
-        throw new Error(`EasyEDA MCP WebSocket server is not available on ${MCP_WS_HOST}:${MCP_WS_PORT}.
-Another easyeda-copilot-mcp process may already be using this port.`);
+        throw new Error(`EasyEDA MCP WebSocket 服务未在 ${MCP_WS_HOST}:${MCP_WS_PORT} 可用。
+可能已有另一个 easyeda-copilot-mcp 进程占用了该端口。`);
     }
 
     const client = [...wsClients].at(-1);
     if (!client) {
-        throw new Error(`EasyEDA MCP interface is not connected.
-1. Open EasyEda Pro
-2. Open any schematic
-3. Copilot -> MCP
-4. Ensure the connection is successful`);
+        throw new Error(`EasyEDA MCP 接口尚未连接。
+1. 打开 EasyEDA Pro / 嘉立创 EDA
+2. 打开任意原理图
+3. 点击 Copilot -> MCP
+4. 确认连接成功`);
     }
 
     const id = randomUUID();
     const response = new Promise<unknown>((resolve, reject) => {
         const timer = setTimeout(() => {
             pendingRequests.delete(id);
-            reject(new Error(`Timeout waiting EasyEDA event: ${event}`));
+            reject(new Error(`等待 EasyEDA 事件超时：${event}`));
         }, timeoutMs);
 
         pendingRequests.set(id, { resolve, reject, timer });
@@ -190,8 +190,8 @@ server.registerResource(
     'skill_agent_prompt',
     `${COPILOT_SERVER_URL}/v1/mcp-tools/prompts/skill-agent`,
     {
-        title: 'Skill Agent Prompt',
-        description: 'System prompt used by the EasyEDA Copilot skill agent.',
+        title: '技能智能体提示词',
+        description: 'EasyEDA Copilot 技能智能体使用的系统提示词。',
         mimeType: 'text/plain',
     },
     async (uri) => ({
@@ -207,8 +207,8 @@ server.registerResource(
     'circuit_maker_prompt',
     `${COPILOT_SERVER_URL}/v1/mcp-tools/prompts/circuit-maker`,
     {
-        title: 'Circuit Maker Prompt',
-        description: 'Circuit maker skill instructions and output expectations.',
+        title: '电路生成提示词',
+        description: '电路生成技能的说明和输出要求。',
         mimeType: 'text/plain',
     },
     async (uri) => ({
@@ -223,11 +223,11 @@ server.registerResource(
 server.registerPrompt(
     'skill_agent_prompt',
     {
-        title: 'Skill Agent Prompt',
-        description: 'Load the EasyEDA Copilot skill-agent system prompt.',
+        title: '技能智能体提示词',
+        description: '加载 EasyEDA Copilot 技能智能体系统提示词。',
     },
     async () => ({
-        description: 'System prompt used by the EasyEDA Copilot skill agent.',
+        description: 'EasyEDA Copilot 技能智能体使用的系统提示词。',
         messages: [{
             role: 'user',
             content: {
@@ -241,11 +241,11 @@ server.registerPrompt(
 server.registerPrompt(
     'circuit_maker_prompt',
     {
-        title: 'Circuit Maker Prompt',
-        description: 'Load the EasyEDA Copilot circuit-maker instructions and output expectations.',
+        title: '电路生成提示词',
+        description: '加载 EasyEDA Copilot 电路生成说明和输出要求。',
     },
     async () => ({
-        description: 'Circuit maker skill instructions and output expectations.',
+        description: '电路生成技能的说明和输出要求。',
         messages: [{
             role: 'user',
             content: {
@@ -259,20 +259,20 @@ server.registerPrompt(
 server.registerPrompt(
     'easyeda_circuit_agent_prompt',
     {
-        title: 'EasyEDA Circuit Agent Prompt',
-        description: 'Load both EasyEDA Copilot skill-agent and circuit-maker prompts.',
+        title: 'EasyEDA 电路智能体提示词',
+        description: '同时加载 EasyEDA Copilot 技能智能体和电路生成提示词。',
     },
     async () => ({
-        description: 'Combined EasyEDA Copilot agent prompt for circuit creation workflows.',
+        description: '用于电路创建流程的 EasyEDA Copilot 组合智能体提示词。',
         messages: [{
             role: 'user',
             content: {
                 type: 'text',
                 text: [
-                    '# Skill Agent Prompt',
+                    '# 技能智能体提示词',
                     await getText('/v1/mcp-tools/prompts/skill-agent'),
                     '',
-                    '# Circuit Maker Prompt',
+                    '# 电路生成提示词',
                     await getText('/v1/mcp-tools/prompts/circuit-maker'),
                 ].join('\n'),
             },
@@ -283,10 +283,10 @@ server.registerPrompt(
 server.registerTool(
     'read_prompt',
     {
-        title: 'Read EasyEDA Copilot Prompt',
-        description: 'Read EasyEDA Copilot prompts explicitly when the MCP client does not inject prompt/resource contents automatically.',
+        title: '读取 EasyEDA Copilot 提示词',
+        description: '当 MCP 客户端不会自动注入提示词或资源内容时，显式读取 EasyEDA Copilot 提示词。',
         inputSchema: z.object({
-            name: z.enum(['skill_agent', 'circuit_maker', 'combined']).describe('Prompt to read.'),
+            name: z.enum(['skill_agent', 'circuit_maker', 'combined']).describe('要读取的提示词。'),
         }),
     },
     async ({ name }) => {
@@ -299,10 +299,10 @@ server.registerTool(
         }
 
         return textResult([
-            '# Skill Agent Prompt',
+            '# 技能智能体提示词',
             await getText('/v1/mcp-tools/prompts/skill-agent'),
             '',
-            '# Circuit Maker Prompt',
+            '# 电路生成提示词',
             await getText('/v1/mcp-tools/prompts/circuit-maker'),
         ].join('\n'));
     },
@@ -311,8 +311,8 @@ server.registerTool(
 server.registerTool(
     'component_search',
     {
-        title: 'Search EasyEDA Component',
-        description: 'Search a component on the main EasyEDA Copilot server by exact part_uuid or MPN only.',
+        title: '搜索 EasyEDA 器件',
+        description: '仅通过精确的 part_uuid 或 MPN 在 EasyEDA Copilot 主服务器搜索器件。',
         inputSchema: z.object({
             part_uuid: z.string().nullable().optional(),
             MPN: z.string().nullable().optional(),
@@ -320,7 +320,7 @@ server.registerTool(
     },
     async ({ part_uuid, MPN }) => {
         if (!part_uuid && !MPN) {
-            return textResult('Fill one: part_uuid or MPN');
+            return textResult('请填写 part_uuid 或 MPN 其中之一。');
         }
 
         const result = await postJson('/v1/mcp-tools/component-search', { part_uuid, MPN });
@@ -331,12 +331,12 @@ server.registerTool(
 server.registerTool(
     'search_reused_block',
     {
-        title: 'Search Reused Block',
-        description: 'Search pre-assembled EasyEDA Copilot reused blocks that can be recalculated and inserted into a circuit.',
+        title: '搜索复用模块',
+        description: '搜索可重新计算并插入电路的 EasyEDA Copilot 预组装复用模块。',
         inputSchema: z.object({
-            query: z.string().describe('Query example: "3.3V power regulator"'),
-            page: z.number().min(1).default(1).describe('Current results page.'),
-            limit: z.number().min(1).max(25).default(10).describe('Number of results per page.'),
+            query: z.string().describe('查询示例："3.3V power regulator"'),
+            page: z.number().min(1).default(1).describe('当前结果页。'),
+            limit: z.number().min(1).max(25).default(10).describe('每页结果数量。'),
         }),
     },
     async ({ query, page, limit }) => {
@@ -348,8 +348,8 @@ server.registerTool(
 server.registerTool(
     'extract_circuit_on_current_page',
     {
-        title: 'Extract Circuit',
-        description: 'Post-process circuit changes on the main EasyEDA Copilot server and sends the assembled result to EasyEDA. Every added component must include part_uuid.',
+        title: '提取并装配电路',
+        description: '在 EasyEDA Copilot 主服务器后处理电路变更，并把装配结果发送到 EasyEDA。每个新增器件都必须包含 part_uuid。',
         inputSchema: CircuitModStruct(),
     },
     async (circuit) => {
@@ -359,7 +359,7 @@ server.registerTool(
 
         if (missingPartUuid.length) {
             return textResult({
-                error: 'All add_components must have part_uuid.',
+                error: '所有 add_components 都必须包含 part_uuid。',
                 designators: missingPartUuid,
             });
         }
@@ -367,15 +367,15 @@ server.registerTool(
         const resolvedInputCircuit = await requestEasyEda('get-schematic');
         const result = await postJson('/v1/mcp-tools/extract-circuit', { circuit, inputCircuit: resolvedInputCircuit });
         await requestEasyEda('assemble-circuit', result as Record<string, unknown>, 300000);
-        return textResult('Circuit sent to EasyEDA for assembly.');
+        return textResult('电路已发送到 EasyEDA 进行装配。');
     },
 );
 
 server.registerTool(
     'get_current_page_schematic',
     {
-        title: 'Get EasyEDA Schematic',
-        description: 'Get the current EasyEDA schematic through the connected MCP interface.',
+        title: '获取 EasyEDA 原理图',
+        description: '通过已连接的 MCP 接口获取当前 EasyEDA 原理图。',
         inputSchema: z.object({}),
     },
     async () => {
@@ -387,8 +387,8 @@ server.registerTool(
 server.registerTool(
     'get_current_project_info',
     {
-        title: 'Get Current EasyEDA Project Info',
-        description: 'Read the current EasyEDA project tree and document metadata through the connected extension.',
+        title: '获取当前 EasyEDA 项目信息',
+        description: '通过已连接的扩展读取当前 EasyEDA 项目树和文档元数据。',
         inputSchema: z.object({}),
     },
     async () => {
@@ -400,10 +400,10 @@ server.registerTool(
 server.registerTool(
     'open_document',
     {
-        title: 'Open EasyEDA Project Document',
-        description: 'Open a schematic, schematic page, PCB, or panel document from the current EasyEDA project by document UUID.',
+        title: '打开 EasyEDA 项目文档',
+        description: '根据文档 UUID 打开当前 EasyEDA 项目中的原理图、原理图页、PCB 或面板文档。',
         inputSchema: z.object({
-            document_uuid: z.string().min(1).describe('Document UUID from get_current_project_info.'),
+            document_uuid: z.string().min(1).describe('来自 get_current_project_info 的文档 UUID。'),
         }),
     },
     async ({ document_uuid }) => {
@@ -417,10 +417,10 @@ server.registerTool(
 server.registerTool(
     'create_schematic',
     {
-        title: 'Create EasyEDA Schematic',
-        description: 'Create a schematic in the current EasyEDA project. If board_name is omitted, EasyEDA creates a free schematic. Return schematic first page uuid',
+        title: '创建 EasyEDA 原理图',
+        description: '在当前 EasyEDA 项目中创建原理图。如果省略 board_name，EasyEDA 会创建自由原理图。返回原理图第一页 uuid。',
         inputSchema: z.object({
-            parent_board_name: z.string().min(1).optional().describe('Optional parent board name.'),
+            parent_board_name: z.string().min(1).optional().describe('可选的父级工程名称。'),
         }),
     },
     async ({ parent_board_name }) => {
@@ -434,10 +434,10 @@ server.registerTool(
 server.registerTool(
     'create_schematic_page',
     {
-        title: 'Create EasyEDA Schematic Page',
-        description: 'Create a schematic page under an existing EasyEDA schematic.',
+        title: '创建 EasyEDA 原理图页',
+        description: '在已有 EasyEDA 原理图下创建一个原理图页。',
         inputSchema: z.object({
-            schematic_uuid: z.string().min(1).describe('Parent schematic UUID.'),
+            schematic_uuid: z.string().min(1).describe('父级原理图 UUID。'),
         }),
     },
     async ({ schematic_uuid }) => {
@@ -451,11 +451,11 @@ server.registerTool(
 server.registerTool(
     'modify_schematic_name',
     {
-        title: 'Rename EasyEDA Schematic',
-        description: 'Modify an EasyEDA schematic name.',
+        title: '重命名 EasyEDA 原理图',
+        description: '修改 EasyEDA 原理图名称。',
         inputSchema: z.object({
-            schematic_uuid: z.string().min(1).describe('Schematic UUID.'),
-            schematic_name: z.string().min(1).describe('New schematic name.'),
+            schematic_uuid: z.string().min(1).describe('原理图 UUID。'),
+            schematic_name: z.string().min(1).describe('新的原理图名称。'),
         }),
     },
     async ({ schematic_uuid, schematic_name }) => {
@@ -470,11 +470,11 @@ server.registerTool(
 server.registerTool(
     'modify_schematic_page_name',
     {
-        title: 'Rename EasyEDA Schematic Page',
-        description: 'Modify an EasyEDA schematic page name.',
+        title: '重命名 EasyEDA 原理图页',
+        description: '修改 EasyEDA 原理图页名称。',
         inputSchema: z.object({
-            schematic_page_uuid: z.string().min(1).describe('Schematic page UUID.'),
-            schematic_page_name: z.string().min(1).describe('New schematic page name.'),
+            schematic_page_uuid: z.string().min(1).describe('原理图页 UUID。'),
+            schematic_page_name: z.string().min(1).describe('新的原理图页名称。'),
         }),
     },
     async ({ schematic_page_uuid, schematic_page_name }) => {
@@ -489,8 +489,8 @@ server.registerTool(
 server.registerTool(
     'list_checkpoints',
     {
-        title: 'List EasyEDA Checkpoints',
-        description: 'List checkpoints saved by the EasyEDA Copilot extension.',
+        title: '列出 EasyEDA 检查点',
+        description: '列出 EasyEDA Copilot 扩展保存的检查点。',
         inputSchema: z.object({}),
     },
     async () => {
@@ -502,8 +502,8 @@ server.registerTool(
 server.registerTool(
     'save_checkpoint_for_current_page',
     {
-        title: 'Save EasyEDA Checkpoint',
-        description: 'Save a checkpoint for the current EasyEDA document.',
+        title: '保存 EasyEDA 检查点',
+        description: '为当前 EasyEDA 文档保存检查点。',
         inputSchema: z.object({}),
     },
     async () => {
@@ -515,8 +515,8 @@ server.registerTool(
 server.registerTool(
     'read_checkpoint',
     {
-        title: 'Read EasyEDA Checkpoint',
-        description: 'Read one checkpoint by id.',
+        title: '读取 EasyEDA 检查点',
+        description: '根据 id 读取一个检查点。',
         inputSchema: z.object({
             id: z.string(),
         }),
@@ -530,8 +530,8 @@ server.registerTool(
 server.registerTool(
     'restore_checkpoint_for_current_page',
     {
-        title: 'Restore EasyEDA Checkpoint',
-        description: 'Restore one checkpoint by id in EasyEDA.',
+        title: '恢复 EasyEDA 检查点',
+        description: '在 EasyEDA 中根据 id 恢复一个检查点。',
         inputSchema: z.object({
             id: z.string().optional(),
         }),

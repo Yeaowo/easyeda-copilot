@@ -25,7 +25,7 @@
                         </span>
                     </button>
 
-                    <span v-if="!props.options.length" class="item-label" style="margin: auto;">Empty</span>
+                    <span v-if="!props.options.length" class="item-label" style="margin: auto;">空</span>
                 </div>
             </div>
         </transition>
@@ -47,7 +47,7 @@ const wrapper = ref(null);
 
 const selectedLabel = computed(() => {
     const selected = props.options.find(opt => opt.value === props.modelValue);
-    return selected ? selected.label : 'Select...';
+    return selected ? selected.label : '请选择...';
 });
 
 const props = defineProps({

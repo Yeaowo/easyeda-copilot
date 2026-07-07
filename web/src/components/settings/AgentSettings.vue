@@ -8,14 +8,14 @@
 
     <div class="setting-group">
         <div style="display: flex; align-items: center;">
-            <label>Model</label>
+            <label>模型</label>
             <div style="margin-left: auto; display: flex; gap: 0.5rem; align-items: center;">
                 <Icon v-if="props.modelFeatures?.includes('json')" name="CodeXml" :size="14"
-                    title="The model must be able to use structured output" />
+                    title="该模型需要支持结构化输出" />
                 <Icon v-if="props.modelFeatures?.includes('image')" name="Image" :size="14"
-                    title="The model must be able to use image/vision" />
+                    title="该模型需要支持图片/视觉能力" />
                 <Icon v-if="props.modelFeatures?.includes('tools')" name="Wrench" :size="14"
-                    title="The model must be able to use tools" />
+                    title="该模型需要支持工具调用" />
             </div>
         </div>
 
@@ -27,9 +27,9 @@
     </div>
 
     <div class="setting-group">
-        <label>Reasoning effort</label>
-        <CustomSelect :model-value="reasoning" @update:model-value="emits('reasoningChange', $event)" :options="[{ label: 'Minimal', value: 'minimal' }, { label: 'Low', value: 'low' },
-        { label: 'Medium', value: 'medium' }, { label: 'High', value: 'high' }]" />
+        <label>推理强度</label>
+        <CustomSelect :model-value="reasoning" @update:model-value="emits('reasoningChange', $event)"
+            :options="reasoningOptions" />
     </div>
 
     <slot name="custom-settings"></slot>
@@ -51,6 +51,13 @@ const props = defineProps<{
     reasoning: string,
     modelFeatures?: ('image' | 'tools' | 'json')[]
 }>();
+
+const reasoningOptions = [
+    { label: '最低', value: 'minimal' },
+    { label: '低', value: 'low' },
+    { label: '中', value: 'medium' },
+    { label: '高', value: 'high' },
+];
 
 const emits = defineEmits<{
     modelChange: [string],

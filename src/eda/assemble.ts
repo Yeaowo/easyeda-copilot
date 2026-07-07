@@ -518,15 +518,15 @@ async function assembleCircuitTask(circuit: CircuitAssembly) {
                         })
                     }
                 } catch (error) {
-                    const msg = `Failed replace componet "${designator}": ` + (error as Error).message;
+                    const msg = `替换器件 "${designator}" 失败：` + (error as Error).message;
                     eda.sys_Message.showToastMessage(msg, ESYS_ToastMessageType.WARNING);
                     eda.sys_Log.add(msg);
                 }
             });
 
-            eda.sys_Log.add('Replace start...')
+            eda.sys_Log.add('开始替换...')
             await Promise.all(tasks);
-            eda.sys_Log.add('Replace done')
+            eda.sys_Log.add('替换完成')
         });
 
         components = components.filter(component => {
@@ -544,17 +544,17 @@ async function assembleCircuitTask(circuit: CircuitAssembly) {
         added_net = added_net?.filter(an => components.some(c => c.pins.some(p => p.signal_name === an.net)));
     }
 
-    const placeTarget = await runStep('Calculate target place', () => calculateTargetPlace(root, componentsAllowReplace, rm_components, added_net));
+    const placeTarget = await runStep('计算目标位置', () => calculateTargetPlace(root, componentsAllowReplace, rm_components, added_net));
 
-    const offset = await runStep('Search free place', () => searchFreePlaceV2(placeTarget, { w: root.width, h: root.height }));
-    eda.sys_Log.add(`Place at: ${JSON.stringify(offset)}`);
+    const offset = await runStep('搜索空闲放置区域', () => searchFreePlaceV2(placeTarget, { w: root.width, h: root.height }));
+    eda.sys_Log.add(`放置位置：${JSON.stringify(offset)}`);
 
     if (rm_components?.length) {
-        await runStep('Remove components', async () => {
+        await runStep('移除器件', async () => {
             const addAddedNet = [];
             for (const designator of rm_components!) {
                 const added = await removeComponent(designator, schematic).catch(e => {
-                    const msg = `Error with rm component ${designator}: ${(e as Error).message}; ${(e as Error).stack}`;
+                    const msg = `移除器件 ${designator} 出错：${(e as Error).message}; ${(e as Error).stack}`;
                     eda.sys_Log.add(msg);
                     eda.sys_Message.showToastMessage(msg, ESYS_ToastMessageType.ERROR);
                     return [];
@@ -568,33 +568,33 @@ async function assembleCircuitTask(circuit: CircuitAssembly) {
         });
     }
 
-    const placedComp = await runStep('Place components', () => placeComponents(components, offset));
+    const placedComp = await runStep('放置器件', () => placeComponents(components, offset));
 
-    await runStep('Draw edges', () => drawEdges(edges, components, placedComp, offset));
+    await runStep('绘制连线', () => drawEdges(edges, components, placedComp, offset));
 
     if (circuit.assembly_options?.draw_blocks) {
-        await runStep('Draw rectangles', () => drawRect(circuit.blocks_rect, offset));
+        await runStep('绘制模块边框', () => drawRect(circuit.blocks_rect, offset));
     }
 
-    const netForUnusedPins = await runStep('Get net for unused', async () => getNetForUnusedPins(components, edges, placedComp));
+    const netForUnusedPins = await runStep('获取未使用引脚网络', async () => getNetForUnusedPins(components, edges, placedComp));
 
-    await runStep('Pre-net settle', yieldToEventLoop);
+    await runStep('网络处理前稳定', yieldToEventLoop);
 
-    const needAddNet = await runStep('Remove nets', () => rmNet(circuit.rm_net ?? [], placedComp));
+    const needAddNet = await runStep('移除网络', () => rmNet(circuit.rm_net ?? [], placedComp));
 
     if (!added_net) added_net = needAddNet;
     else added_net = [...added_net, ...needAddNet];
 
-    await runStep('Place nets', async () => {
+    await runStep('放置网络', async () => {
         await placeNet(added_net ?? [], placedComp, true);
         await placeNet(netForUnusedPins, placedComp, true);
     });
 
-    await runStep('Post-net settle', yieldToEventLoop);
+    await runStep('网络处理后稳定', yieldToEventLoop);
 
     const totalDuration = Date.now() - startTimeTotal;
-    eda.sys_Message.showToastMessage(`Assemble complete.`, ESYS_ToastMessageType.SUCCESS);
-    eda.sys_Log.add(`Assemble complete. Total time: ${totalDuration}ms`);
+    eda.sys_Message.showToastMessage('电路装配完成。', ESYS_ToastMessageType.SUCCESS);
+    eda.sys_Log.add(`电路装配完成。总耗时：${totalDuration}ms`);
 }
 
 export function assembleCircuit(...args: Parameters<typeof assembleCircuitTask>) {

@@ -1,8 +1,8 @@
 <template>
     <div class="controls-wrapper">
-        <IconButton icon="FileDown" @click="loadSettings" title="Load settings from file" />
-        <IconButton icon="Save" @click="saveSettings" title="Save settings to file" />
-        <IconButton icon="ListRestart" @click="resetSettings" title="Reset settings to default" />
+        <IconButton icon="FileDown" @click="loadSettings" title="从文件载入设置" />
+        <IconButton icon="Save" @click="saveSettings" title="保存设置到文件" />
+        <IconButton icon="ListRestart" @click="resetSettings" title="重置为默认设置" />
     </div>
 </template>
 
@@ -17,7 +17,7 @@ const fileInput = ref<HTMLInputElement | null>(null);
 
 // Load settings from user-selected JSON file
 const loadSettings = () => {
-    if (!confirm('This will overwrite your current settings with data from the file. Continue?')) {
+    if (!confirm('这会用文件内容覆盖当前设置。是否继续？')) {
         return;
     }
 
@@ -33,20 +33,20 @@ const loadSettings = () => {
         const file = target.files?.[0];
 
         if (!file) {
-            showToastMessage('No file selected.', 'error');
+            showToastMessage('未选择文件。', 'error');
             cleanupInput();
             return;
         }
 
         // Security/validation: Check file size (<5MB) and type
         if (file.size > 5 * 1024 * 1024) {
-            showToastMessage('File too large. Maximum size is 5MB.', 'error');
+            showToastMessage('文件过大，最大支持 5MB。', 'error');
             cleanupInput();
             return;
         }
 
         if (!file.name.toLowerCase().endsWith('.json')) {
-            showToastMessage('Invalid file type. Please select a JSON file.', 'error');
+            showToastMessage('文件类型无效，请选择 JSON 文件。', 'error');
             cleanupInput();
             return;
         }
@@ -61,10 +61,10 @@ const loadSettings = () => {
             settingsStore.loadSettings(parsed); // Requires corresponding action in Pinia store
             settingsStore.saveSettings();
 
-            showToastMessage('Settings loaded successfully!', 'success');
+            showToastMessage('设置载入成功！', 'success');
         } catch (error) {
             console.error('Settings load error:', error);
-            showToastMessage(`Failed to load settings:\n${error instanceof Error ? error.message : 'Invalid JSON format'}`, 'error');
+            showToastMessage(`载入设置失败：\n${error instanceof Error ? error.message : 'JSON 格式无效'}`, 'error');
         } finally {
             cleanupInput();
         }
@@ -97,18 +97,18 @@ const saveSettings = () => {
         // Cleanup
         document.body.removeChild(link);
         URL.revokeObjectURL(url);
-        showToastMessage('Settings saved successfully!', 'success');
+        showToastMessage('设置保存成功！', 'success');
     } catch (error) {
         console.error('Settings save error:', error);
-        showToastMessage(`Failed to save settings:\n${error instanceof Error ? error.message : 'Unknown error'}`, 'error');
+        showToastMessage(`保存设置失败：\n${error instanceof Error ? error.message : '未知错误'}`, 'error');
     }
 };
 
 // Reset confirmation (existing implementation)
 const resetSettings = () => {
-    if (confirm('Are you sure you want to reset all settings to default?')) {
+    if (confirm('确定要把全部设置重置为默认值吗？')) {
         settingsStore.resetSettings();
-        showToastMessage('Settings reset to default values.', 'success');
+        showToastMessage('设置已重置为默认值。', 'success');
     }
 };
 

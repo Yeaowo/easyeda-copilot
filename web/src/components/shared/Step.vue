@@ -26,7 +26,7 @@ const stepper = inject<{
 }>('stepper-state');
 
 if (!stepper) {
-    throw new Error('Step must be used within a Stepper component');
+    throw new Error('Step 必须在 Stepper 组件内使用');
 }
 
 const isActive = computed(() => stepper.currentStep.value === props.value);

@@ -34,7 +34,7 @@ export function activate(status?: 'onStartupFinished', arg?: string) {
 }
 
 export async function about() {
-	eda.sys_Dialog.showInformationMessage(`${extension.displayName} Extension\nVersion ${extension.version}\n\nRepository ${extension.repository.url}\n\nDeveloped by ${extension.publisher}`);
+	eda.sys_Dialog.showInformationMessage(`${extension.displayName}\n版本 ${extension.version}\n\n仓库 ${extension.repository.url}\n\n开发者 ${extension.publisher}`);
 }
 
 export async function openInterface() {
@@ -47,7 +47,7 @@ export async function openMcp() {
 
 export async function importAsmCircuit() {
 	eda.sys_FileSystem.openReadFileDialog(undefined, false).then(async (file) => {
-		if (!file) return eda.sys_Message.showToastMessage("No file", ESYS_ToastMessageType.ERROR);
+		if (!file) return eda.sys_Message.showToastMessage("未选择文件", ESYS_ToastMessageType.ERROR);
 		const text = await file.text();
 		const json = JSON.parse(text);
 		assembleCircuit(json);

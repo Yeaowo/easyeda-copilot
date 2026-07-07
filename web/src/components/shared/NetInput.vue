@@ -1,7 +1,7 @@
 <template>
-    <label>Signal Name / Node</label>
+    <label>信号名 / 节点</label>
     <div class="group">
-        <input type="text" v-model="model" placeholder="e.g., VCC, INP_SIN" />
+        <input type="text" v-model="model" placeholder="例如：VCC、INP_SIN" />
         <IconButton @click="selNet" :icon="inSelProgress ? 'LoaderCircle' : 'Send'" :size="16" :class="{ 'rotating': inSelProgress }" />
     </div>
 </template>
@@ -20,10 +20,10 @@ const selNet = async () => {
 
     try {
         const net = await waitForWireSelect(AbortSignal.timeout(5000));
-        if (!net) return showToastMessage('Fail get net name not selected', 'warn');;
+        if (!net) return showToastMessage('未选中网络，无法获取网络名', 'warn');;
         model.value = net;
     } catch (error) {
-        showToastMessage('Fail get net name ' + (error as Error).message, 'warn');
+        showToastMessage('获取网络名失败：' + (error as Error).message, 'warn');
     }
 
     inSelProgress.value = false;

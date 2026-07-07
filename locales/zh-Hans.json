@@ -1,4 +1,11 @@
 {
 	"About": "关于",
-	"EasyEDA extension SDK v": "嘉立创EDA 扩展 SDK v${1}"
+	"EasyEDA extension SDK v": "嘉立创EDA 扩展 SDK v${1}",
+	"Interface": "对话界面",
+	"Reused blocks": "复用模块",
+	"Export": "导出",
+	"Export asm circuit": "导出装配电路",
+	"Import": "导入",
+	"Import asm circuit": "导入装配电路",
+	"Copilot": "AI 助手"
 }

@@ -1,5 +1,7 @@
 # EasyEDA Copilot
 
+> 简体中文汉化版：本仓库已汉化插件菜单、主界面、设置、仿真、复用模块、交互提示和 MCP 工具说明。查看 [简体中文汉化说明](docs/localization-zh-Hans.md)。
+
 AI-powered assistant for EasyEDA Pro and JLCEDA. Generate schematics from natural language, complete existing circuits, search LCSC components by requirements, run SPICE simulations, and reuse proven circuit blocks directly inside your EDA workflow.
 
 <p align="center">

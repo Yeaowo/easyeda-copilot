@@ -27,35 +27,35 @@
 
         <div v-if="isDigitizing" class="loading-overlay" @click.stop>
             <div class="loading-content">
-                <TypingDots :status="progressText || 'Processing image…'" />
-                <IconButton icon="Square" variant="cancel" @click="cancelDigitization">Cancel</IconButton>
+                <TypingDots :status="progressText || '正在处理图片...'" />
+                <IconButton icon="Square" variant="cancel" @click="cancelDigitization">取消</IconButton>
             </div>
         </div>
 
         <div v-if="showEditModal" class="modal-overlay">
             <div class="modal-content" @click.stop>
                 <div class="modal-header">
-                    <h3>Edit Block</h3>
+                    <h3>编辑模块</h3>
                     <button class="close-button" @click="closeEditModal">×</button>
                 </div>
 
                 <div class="modal-body">
                     <div class="form-group">
-                        <label for="block-name">Block Name:</label>
+                        <label for="block-name">模块名称：</label>
                         <input type="text" id="block-name" v-model="editingBlock.label" class="input-field"
-                            placeholder="Enter block name" @keyup.enter="saveBlock" />
+                            placeholder="输入模块名称" @keyup.enter="saveBlock" />
                     </div>
 
                     <div class="form-group">
-                        <label for="block-description">Description:</label>
+                        <label for="block-description">描述：</label>
                         <textarea id="block-description" v-model="editingBlock.description" class="input-field textarea"
-                            placeholder="Enter block description" rows="3"></textarea>
+                            placeholder="输入模块描述" rows="3"></textarea>
                     </div>
                 </div>
 
                 <div class="modal-footer">
-                    <button class="button secondary" @click="closeEditModal">Cancel</button>
-                    <button class="button primary" @click="saveBlock">Save</button>
+                    <button class="button secondary" @click="closeEditModal">取消</button>
+                    <button class="button primary" @click="saveBlock">保存</button>
                 </div>
             </div>
         </div>

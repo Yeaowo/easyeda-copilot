@@ -28,8 +28,7 @@
             fontSize: '12px',
             borderBottom: `1px solid ${theme.colors.border}`
         }">
-            <strong>Controls: </strong>Left-click to pan | Wheel to zoom X | Shift + Wheel to zoom Y | Double-click to
-            reset
+            <strong>操作：</strong>左键拖动画布 | 滚轮缩放 X 轴 | Shift + 滚轮缩放 Y 轴 | 双击重置
         </div>
 
         <div style="

@@ -1,10 +1,6 @@
 <template>
   <div id="app">
-    <label v-if="!isOnlineMode" style="text-align: center; font-size: 14px;">You are in Half
-      Offline or Full Offline mode. This
-      extension
-      only works in EasyEDA Pro Full Online
-      Mode!</label>
+    <label v-if="!isOnlineMode" style="text-align: center; font-size: 14px;">当前处于半离线或全离线模式。本插件仅支持 EasyEDA Pro 全在线模式。</label>
     <Navbar>
       <template #controls v-if="activeTab === 'chat'">
         <ChatControls :is-loading="chatViewRef?.isLoading || false" />
@@ -18,7 +14,7 @@
 
     <div v-if="hasCheckpoint" class="backwards-nav" :style="{ top: isOnlineMode ? '35px' : '75px' }">
       <span class="line"></span>
-      <IconButton @click="backward" icon="Bookmark" class="backward" :size="11">Cancel last changes</IconButton>
+      <IconButton @click="backward" icon="Bookmark" class="backward" :size="11">撤销上次更改</IconButton>
       <span class="line"></span>
     </div>
 
@@ -78,7 +74,7 @@ const backward = () => {
   if (hasCheckpoint.value)
     checkpointer.restore();
   else
-    showToastMessage('Checkpoint not found', 'info');
+    showToastMessage('未找到检查点', 'info');
 }
 
 const store = useAppStore();

@@ -1,12 +1,11 @@
 <template>
     <div v-if="(displayImage && !error) || (error && !disableError)" class="image-url-viewer">
         <template v-if="displayImage && !error">
-            <img :src="displayImage" :alt="props.result.label || 'Image'" @error="handleError" />
-            <div v-if="props.result.label" class="image-label">{{ props.result.label + `\n ATTENTION IMAGES ARE NOT SENT
-                BETWEEN REQUESTS` }}</div>
+            <img :src="displayImage" :alt="props.result.label || '图片'" @error="handleError" />
+            <div v-if="props.result.label" class="image-label">{{ props.result.label + `\n 注意：图片不会在多轮请求之间继续发送` }}</div>
         </template>
         <template v-else-if="!disableError">
-            <ErrorBanner message="Failed to load image" />
+            <ErrorBanner message="图片加载失败" />
         </template>
     </div>
 </template>

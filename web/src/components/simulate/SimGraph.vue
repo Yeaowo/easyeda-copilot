@@ -3,29 +3,29 @@
     <div style="height: 100%;" v-if="simulationResult.result.type === 'transient'">
         <VoltageChart ref="voltageChartRefs" variant="transient" :time="simulationResult.result.time"
             :signals="simulationResult.result.output_signals.map(s => ({ name: s.signal_name, data: s.voltages }))"
-            x-label="Time" y-label="Voltage (V)" :grid="true" :show-legend="true" />
+            x-label="时间" y-label="电压 (V)" :grid="true" :show-legend="true" />
     </div>
 
     <!-- AC Analysis -->
     <div style="height: 100%;" v-else-if="simulationResult.result.type === 'ac'">
         <VoltageChart ref="voltageChartRefs" variant="ac" :time="simulationResult.result.frequencies"
             :signals="simulationResult.result.output_signals.map(s => ({ name: s.signal_name, data: s.magnitude }))"
-            x-label="Frequency" y-label="Magnitude (dB)" :grid="true" :show-legend="true" />
+            x-label="频率" y-label="幅度 (dB)" :grid="true" :show-legend="true" />
     </div>
 
     <!-- DC Sweep -->
     <div style="height: 100%;" v-else-if="simulationResult.result.type === 'dc'">
         <VoltageChart ref="voltageChartRefs" variant="dc" :time="simulationResult.result.sweep_values"
             :signals="simulationResult.result.output_signals.map(s => ({ name: s.signal_name, data: s.voltages }))"
-            x-label="Source Voltage" y-label="Output Voltage (V)" :grid="true" :show-legend="true" />
+            x-label="源电压" y-label="输出电压 (V)" :grid="true" :show-legend="true" />
     </div>
 
     <!-- Operating Point -->
     <div style="height: 100%;" v-else-if="simulationResult.result.type === 'op'">
         <div class="op-results-table">
             <div class="op-header">
-                <span>Signal Name</span>
-                <span>Voltage (V)</span>
+                <span>信号名</span>
+                <span>电压 (V)</span>
             </div>
             <div v-for="signal in simulationResult.result.output_signals" :key="signal.signal_name" class="op-row">
                 <span>{{ signal.signal_name }}</span>

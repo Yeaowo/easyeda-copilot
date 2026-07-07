@@ -1,55 +1,54 @@
 <template>
     <div class="setting-group">
-        <label for="contextManagementMode">Mode</label>
+        <label for="contextManagementMode">模式</label>
         <CustomSelect id="contextManagementMode" :model-value="String(settings['contextManagementMode'])" :options="[
-            { label: 'Disable', value: 'disable' },
-            { label: 'Summarization', value: 'summarize' },
-            { label: 'Trimming', value: 'trim' },
+            { label: '关闭', value: 'disable' },
+            { label: '摘要', value: 'summarize' },
+            { label: '裁剪', value: 'trim' },
         ]" @update:model-value="onChange('contextManagementMode', $event)" />
     </div>
 
     <template v-if="String(settings['contextManagementMode']) === 'summarize'">
         <div class="setting-group">
-            <label for="contextSummarizeKeepLastMessages">Keep last messages</label>
+            <label for="contextSummarizeKeepLastMessages">保留最近消息数</label>
             <input id="contextSummarizeKeepLastMessages" :value="Number(settings['contextSummarizeKeepLastMessages'])"
                 type="number" min="1" max="64"
                 @change="onChange('contextSummarizeKeepLastMessages', ($event.target as HTMLInputElement).value)" />
-            <p class="hint">How many latest messages are kept in full form.</p>
+            <p class="hint">最近多少条消息保持完整内容。</p>
         </div>
 
         <div class="setting-group">
-            <label for="contextSummarizeThreshold">Summarize threshold</label>
+            <label for="contextSummarizeThreshold">摘要触发阈值</label>
             <input id="contextSummarizeThreshold" :value="Number(settings['contextSummarizeThreshold'])" type="number"
                 min="2" max="256"
                 @change="onChange('contextSummarizeThreshold', ($event.target as HTMLInputElement).value)" />
-            <p class="hint">When total tokens exceed this value, older messages are summarized.</p>
+            <p class="hint">总 token 超过该值后，会对较早消息做摘要。</p>
         </div>
     </template>
 
     <template v-else-if="String(settings['contextManagementMode']) === 'trim'">
         <div class="setting-group">
-            <label for="contextTrimThreshold">Trim threshold</label>
+            <label for="contextTrimThreshold">裁剪阈值</label>
             <input id="contextTrimThreshold" :value="Number(settings['contextTrimThreshold'])" type="number" min="1"
                 max="256" @change="onChange('contextTrimThreshold', ($event.target as HTMLInputElement).value)" />
-            <p class="hint">Maximum number of recent messages kept in context.</p>
+            <p class="hint">上下文中保留的最大最近消息数。</p>
         </div>
 
         <div class="setting-group">
-            <label for="contextSaveFirstMessages">Save first messages</label>
+            <label for="contextSaveFirstMessages">保留开头消息数</label>
             <input id="contextSaveFirstMessages" :value="Number(settings['contextSaveFirstMessages'])" type="number"
                 min="2" max="256"
                 @change="onChange('contextSaveFirstMessages', ($event.target as HTMLInputElement).value)" />
-            <p class="hint">Keep first messages for project context.</p>
+            <p class="hint">保留最开始的几条消息作为项目背景。</p>
         </div>
     </template>
 
     <div class="setting-group">
-        <label for="contextMaxNumberAttachedCircuit">Max attached circuit</label>
+        <label for="contextMaxNumberAttachedCircuit">最大附加电路数</label>
         <input id="contextMaxNumberAttachedCircuit" :value="Number(settings['contextMaxNumberAttachedCircuit'])"
             type="number" min="1" max="256"
             @change="onChange('contextMaxNumberAttachedCircuit', clampInt(($event.target as HTMLInputElement).value, 0, Infinity))" />
-        <p class="hint">Only the specified number of the most recent attached circuit will be kept; the rest will be
-            removed from the context before sending. (The same applies to AI-generated circuits)</p>
+        <p class="hint">仅保留指定数量的最近附加电路，其余会在发送前从上下文中移除。AI 生成的电路同样适用。</p>
     </div>
 </template>
 

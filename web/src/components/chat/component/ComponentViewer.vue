@@ -2,7 +2,7 @@
 <template>
     <div class="component-viewer">
         <div v-if="!result" class="empty-message">
-            Not found.
+            未找到。
         </div>
 
         <template v-else>
@@ -10,13 +10,13 @@
                 <div v-for="(result, idx) in props.result" :key="idx">
                     <!-- Отображаем best_component, если он есть -->
                     <div v-if="result.best_component" class="best-component">
-                        <h3>Best component</h3>
+                        <h3>最佳匹配器件</h3>
                         <ComponentCard :component="result.best_component" />
                     </div>
 
                     <!-- Отображаем список components, если onlyBest = false и они есть -->
                     <div v-if="result.components && result.components.length > 0" class="other-components">
-                        <h3>Other suitable components ({{ result.components.length }})</h3>
+                        <h3>其他可用器件（{{ result.components.length }}）</h3>
                         <div class="components-grid">
                             <ComponentCard v-for="(comp, cIdx) in result.components.filter(Boolean)" :key="cIdx"
                                 :component="comp" class="component-card" />
@@ -49,7 +49,7 @@ const place = async (part_uuid: string) => {
     try {
         await placeComponent(part_uuid);
     } catch (error) {
-        showToastMessage('Error place component: ' + (error as Error).message, 'error');
+        showToastMessage('放置器件失败：' + (error as Error).message, 'error');
     }
 }
 
